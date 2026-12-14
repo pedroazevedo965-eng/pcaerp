@@ -205,6 +205,8 @@ body{ overflow-x:hidden; }
 #pca_password_dialog::backdrop{background:#102a4377}@media(max-width:600px){#pca_password_open{padding:8px;font-size:11px;white-space:nowrap}.top .user{flex-wrap:wrap;justify-content:flex-end}.top .crumb{min-width:65px}}
 
 .pca-route-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}.pca-route-metrics>div{padding:10px 12px;border:1px solid #e3eaf1;border-radius:10px;background:#f7f9fc}.pca-route-metrics small,.pca-route-metrics strong{display:block}.pca-route-metrics small{color:var(--muted);font-size:11px}.pca-route-metrics strong{font-size:23px;margin-top:3px}.pca-route-progress{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.pca-today-route progress{width:100%;height:10px;accent-color:var(--green);margin:8px 0 12px}.pca-route-list{display:grid;gap:8px}.pca-route-store{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e3eaf1;border-radius:10px;padding:12px}.pca-route-store-name{min-width:0;overflow-wrap:anywhere}.pca-route-store-name small{display:block;margin-top:4px}.pca-route-store-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:600px){.pca-route-store{align-items:stretch;flex-direction:column;gap:8px}.pca-route-store-actions{justify-content:space-between}.pca-route-store-actions .btn{font-size:12px}.pca-route-metrics>div{padding:8px}.pca-today-route h2{font-size:17px!important}}
+
+#mp_reset_dialog::backdrop{background:#102a4377}
 </style>
 </head>
 <body>
@@ -228,6 +230,7 @@ body{ overflow-x:hidden; }
 <div class="modalback" id="merchmodalback"><div class="modal merch-modal"><div class="modalhead"><h2 id="merchmodtitle">Registrar visita</h2><button class="btn light" type="button" onclick="closeMerchModal()">Fechar</button></div><div id="merchmodalbody"></div></div></div>
 <div class="modalback" id="merchviewback"><div class="modal merch-modal"><div class="modalhead"><h2 id="merchviewtitle">Visita de merchandising</h2><button class="btn light" type="button" onclick="closeMerchView()">Fechar</button></div><div id="merchviewbody"></div></div></div>
 <dialog id="pca_password_dialog" aria-labelledby="pca_password_title" style="border:0;border-radius:16px;padding:22px;width:min(420px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:var(--ink);box-shadow:0 20px 80px #102a4355"><form id="pca_password_form"><div class="right" style="justify-content:space-between;align-items:center"><h2 id="pca_password_title" style="margin:0">Alterar senha</h2><button type="button" class="btn light" id="pca_password_close">Fechar</button></div><p class="note">Altere a senha da sua própria conta. A mesma senha vale para todos os sistemas liberados.</p><div class="field"><label for="pca_password_current">Senha atual</label><input id="pca_password_current" type="password" autocomplete="current-password" required></div><div class="field"><label for="pca_password_new">Nova senha (mínimo de 10 caracteres)</label><input id="pca_password_new" type="password" autocomplete="new-password" minlength="10" required></div><div class="field"><label for="pca_password_confirm">Confirmar nova senha</label><input id="pca_password_confirm" type="password" autocomplete="new-password" minlength="10" required></div><label style="display:flex;gap:8px;align-items:center"><input id="pca_password_show" type="checkbox"> Mostrar senhas</label><p id="pca_password_msg" role="status" aria-live="polite"></p><button id="pca_password_save" class="btn green block" type="submit">Salvar nova senha</button></form></dialog>
+<dialog id="mp_reset_dialog" aria-labelledby="mp_reset_title" style="border:0;border-radius:16px;padding:22px;width:min(420px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:var(--ink);box-shadow:0 20px 80px #102a4355"><form id="mp_reset_form"><h2 id="mp_reset_title">Alterar senha do promotor</h2><p id="mp_reset_name"></p><p class="note">A senha anterior será substituída. Informe a nova senha ao promotor por um canal seguro.</p><div class="field"><label for="mp_reset_password">Nova senha</label><input id="mp_reset_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div><div class="field"><label for="mp_reset_confirm">Confirmar nova senha</label><input id="mp_reset_confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div><div id="mp_reset_msg" role="status" aria-live="polite"></div><div class="actions"><button type="button" class="btn light" id="mp_reset_close">Fechar</button><button type="submit" class="btn green" id="mp_reset_save">Salvar nova senha</button></div></form></dialog>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import * as XLSX from 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs';
@@ -714,11 +717,31 @@ function updateMerchAccountFormVisibility(){
  $('mp_merch_role_wrap')?.classList.toggle('hidden',!merch);
  $('mp_roster_wrap')?.classList.toggle('hidden',!merch||merchRole!=='promotor');
 }
+
+function canResetMerchPassword(){return !!(profile?.active&&moduleAccess?.access_merch===true&&moduleAccess?.merch_role==='gerencia')}
+let merchResetTarget=null,merchResetBusy=false;
+function openMerchPasswordReset(u){if(!canResetMerchPassword())return;merchResetTarget=u.id;$('mp_reset_name').textContent=u.full_name||u.email||'Promotor';$('mp_reset_form').reset();msg('mp_reset_msg','');$('mp_reset_dialog').showModal();$('mp_reset_password').focus()}
+$('mp_reset_close').onclick=()=>{if(!merchResetBusy)$('mp_reset_dialog').close()};
+$('mp_reset_dialog').addEventListener('cancel',e=>{if(merchResetBusy)e.preventDefault()});
+$('mp_reset_dialog').addEventListener('close',()=>{merchResetTarget=null;$('mp_reset_form').reset();msg('mp_reset_msg','')});
+async function saveMerchPasswordReset(){
+ if(merchResetBusy||!merchResetTarget||!canResetMerchPassword())return;
+ const password=$('mp_reset_password').value,confirmation=$('mp_reset_confirm').value;
+ if(password.length<10||password.length>128)return msg('mp_reset_msg','Use uma senha de 10 a 128 caracteres.','error');
+ if(password!==confirmation)return msg('mp_reset_msg','As senhas não coincidem.','error');
+ merchResetBusy=true;$('mp_reset_save').disabled=true;$('mp_reset_close').disabled=true;
+ try{const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'reset_promoter_password',id:merchResetTarget,password}});if(error){let message=error.message;try{message=(await error.context?.json())?.error||message}catch{}throw Error(message)}if(!data?.success)throw Error(data?.error||'Não foi possível alterar a senha.');$('mp_reset_form').reset();merchResetTarget=null;msg('mp_reset_msg','Senha alterada com sucesso.','success')}
+ catch(e){msg('mp_reset_msg',e.message||'Falha ao alterar a senha.','error')}
+ finally{merchResetBusy=false;$('mp_reset_save').disabled=false;$('mp_reset_close').disabled=false}
+}
+$('mp_reset_form').onsubmit=e=>{e.preventDefault();saveMerchPasswordReset()};
 async function renderMerchPromoters(container){
  if(!canManageMerch())throw new Error('Somente a gerência Merchan ou o Administrador PCA pode cadastrar promotores.');
  const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'list_promoters'}});
  if(error)throw error;if(data?.error)throw new Error(data.error);
  const users=data?.users||[],roster=data?.roster||[],admin=isAdmin();
+ const passwordManager=canResetMerchPassword();
+ const resettable=u=>u.active&&u.id!==session.user.id&&u.role==='vendedor'&&u.access?.access_merch===true&&u.access?.access_sales===false&&u.access?.merch_role==='promotor';
  const routeOptions='<option value="">Criar novo nome no roteiro usando o nome completo</option>'+
   roster.filter(r=>r.active&&!r.linked_profile_id).map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('');
  const roleOptions='<option value="vendedor">Vendedor</option><option value="gerente">Gerente</option><option value="supervisor">Supervisor</option><option value="financeiro">Financeiro</option><option value="estoque">Estoque</option><option value="administrador">Administrador</option>';
@@ -728,7 +751,7 @@ async function renderMerchPromoters(container){
   if(access.access_sales)modules.push('Vendas');
   const profileLabel=access.access_merch?(access.merch_role==='gerencia'?'Gerência Merchan':'Promotor'):'—';
   const salesLabel=access.access_sales?({administrador:'Administrador',gerente:'Gerente',supervisor:'Supervisor',vendedor:'Vendedor',financeiro:'Financeiro',estoque:'Estoque'}[u.role]||u.role):'—';
-  return '<tr><td><b>'+esc(u.full_name||'—')+'</b><small class="note" style="display:block">'+esc(u.email||'')+'</small></td><td>'+esc(modules.join(' + ')||'Sem módulo liberado')+'</td><td>'+esc(profileLabel)+'</td><td>'+esc(salesLabel)+'</td><td>'+esc(u.roster_name||'Sem vínculo no roteiro')+'</td><td>'+(u.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Bloqueado</span>')+'</td></tr>';
+  return '<tr><td><b>'+esc(u.full_name||'—')+'</b><small class="note" style="display:block">'+esc(u.email||'')+'</small></td><td>'+esc(modules.join(' + ')||'Sem módulo liberado')+'</td><td>'+esc(profileLabel)+'</td><td>'+esc(salesLabel)+'</td><td>'+esc(u.roster_name||'Sem vínculo no roteiro')+'</td><td>'+(u.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Bloqueado</span>')+'</td>'+(passwordManager?'<td>'+(resettable(u)?'<button type="button" class="btn light" data-reset-promoter="'+esc(u.id)+'">Alterar senha</button>':'—')+'</td>':'')+'</tr>';
  }).join('');
  const eligiblePromoters=users.filter(u=>u.active&&u.access?.access_merch&&u.access?.merch_role==='promotor');
  const routeRows=roster.map(r=>{
@@ -753,12 +776,13 @@ async function renderMerchPromoters(container){
  container.innerHTML=heading('Cadastro de promotores','Cadastre os usuários, escolha o perfil de cada módulo e defina se terão acesso ao Merchan, Vendas ou aos dois.')+
   '<div class="cards">'+metric('Contas listadas',users.length,'Usuários conforme a permissão de consulta')+metric('Com acesso ao Merchan',users.filter(u=>u.access?.access_merch).length,'Promotores e gerência')+metric('Com acesso a Vendas',users.filter(u=>u.access?.access_sales).length,'Perfis do ERP')+metric('Nomes no roteiro',roster.length,'Inclui nomes importados e manuais')+'</div>'+
   form+
-  '<div class="panel" style="margin-top:14px"><h3>Usuários e permissões</h3><p class="note">Confira os módulos e perfis liberados para cada conta. A alteração de permissões de Vendas permanece exclusiva do Administrador PCA.</p><div class="tablewrap"><table><thead><tr><th>Usuário</th><th>Módulos liberados</th><th>Perfil Merchan</th><th>Perfil Vendas</th><th>Nome no roteiro</th><th>Status</th></tr></thead><tbody>'+userRows+'</tbody></table></div></div>'+
+  '<div class="panel" style="margin-top:14px"><h3>Usuários e permissões</h3><p class="note">Confira os módulos e perfis liberados para cada conta. A alteração de permissões de Vendas permanece exclusiva do Administrador PCA.</p><div class="tablewrap"><table><thead><tr><th>Usuário</th><th>Módulos liberados</th><th>Perfil Merchan</th><th>Perfil Vendas</th><th>Nome no roteiro</th><th>Status</th>'+(passwordManager?'<th>Senha</th>':'')+'</tr></thead><tbody>'+userRows+'</tbody></table></div></div>'+
   '<div class="panel" style="margin-top:14px"><h3>Nomes cadastrados no roteiro</h3><p class="note">Nomes importados pela aba Roteiro por Promotor e nomes cadastrados manualmente. Um nome vinculado a uma conta libera a agenda individual do colaborador.</p><div class="tablewrap"><table><thead><tr><th>Nome do roteiro</th><th>Conta vinculada</th><th>Origem</th><th>Status</th><th>Ação</th></tr></thead><tbody>'+routeRows+'</tbody></table></div></div>';
  $('mp_access_sales')?.addEventListener('change',updateMerchAccountFormVisibility);
  $('mp_access_merch')?.addEventListener('change',updateMerchAccountFormVisibility);
  $('mp_merch_role')?.addEventListener('change',updateMerchAccountFormVisibility);
  updateMerchAccountFormVisibility();
+ container.querySelectorAll('[data-reset-promoter]').forEach(b=>b.addEventListener('click',()=>{const u=users.find(x=>x.id===b.dataset.resetPromoter);if(u&&resettable(u))openMerchPasswordReset(u)}));
  container.querySelectorAll('[data-link-roster]').forEach(b=>b.addEventListener('click',()=>window.linkMerchRosterUser(b.dataset.linkRoster)));
 }
 window.linkMerchRosterUser=async(rosterId)=>{
