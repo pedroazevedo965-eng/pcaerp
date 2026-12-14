@@ -663,7 +663,7 @@ function merchDailyRouteMarkup(route){
  return '<article class="pca-route-store"><div class="pca-route-store-name"><b>'+esc(a.merch_stores?.store_name||'Loja')+'</b>'+(manager?'<small class="note">Promotor: '+esc(a.merch_promoters?.name||'Não identificado')+'</small>':'')+(a.merch_stores?.store_code?'<small class="note">Loja '+esc(a.merch_stores.store_code)+'</small>':'')+'</div><div class="pca-route-store-actions">'+status+ruptureControl+action+'</div></article>';
  }).join('')+'</div>';
  }
- return '<section class="panel pca-today-route" style="margin:0 0 16px"><div class="right" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><h2 style="margin:0 0 4px;font-size:19px">'+(manager?'Lojas da equipe para visitar hoje':'Minhas lojas para visitar hoje')+'</h2><p class="note" style="margin:0">'+dateFmt(route.date)+' • '+esc(route.weekday)+'</p></div><button type="button" class="btn light" data-route-refresh>Atualizar roteiro</button></div><div class="pca-route-metrics"><div><small>Previstas</small><strong>'+total+'</strong></div><div><small>Pendentes</small><strong>'+pending+'</strong></div><div><small>Concluídas</small><strong>'+done+'</strong></div></div><div class="pca-route-progress"><span>'+done+' de '+total+' concluídas</span><b>'+percent+'%</b></div><progress aria-label="Progresso das visitas de hoje" max="100" value="'+percent+'"></progress><p class="note" style="margin:4px 0 12px">Marque Ruptura para informar falta de produto na loja, sem necessidade de foto. O registro da visita continua separado.</p>'+body+'</section>';
+ return '<section class="panel pca-today-route" style="margin:0 0 16px"><div class="right" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><h2 style="margin:0 0 4px;font-size:19px">'+(manager?'Lojas da equipe para visitar hoje':'Minhas lojas para visitar hoje')+'</h2><p class="note" style="margin:0">'+dateFmt(route.date)+' • '+esc(route.weekday)+'</p></div><button type="button" class="btn light" data-route-refresh>Atualizar roteiro</button></div><div class="pca-route-metrics"><div><small>Previstas</small><strong>'+total+'</strong></div><div><small>Pendentes</small><strong>'+pending+'</strong></div><div><small>Concluídas</small><strong>'+done+'</strong></div></div><div class="pca-route-progress"><span>'+done+' de '+total+' concluídas</span><b>'+percent+'%</b></div><progress aria-label="Progresso das visitas de hoje" max="100" value="'+percent+'"></progress><p class="note" style="margin:4px 0 12px">Marque Ruptura para liberar o registro da visita sem fotos. Depois, clique em Registrar visita.</p>'+body+'</section>';
 }
 function wireMerchDailyRouteButtons(container){
  container.querySelectorAll('[data-route-stockout]').forEach(b=>b.addEventListener('change',async()=>{const checked=b.checked;b.disabled=true;try{const {error}=await supabase.rpc('pca_set_merch_stockout',{p_store:b.dataset.routeStockout,p_stockout:checked});if(error)throw error;}catch(e){b.checked=!checked;alert(e.message||'Não foi possível salvar a ruptura.')}finally{b.disabled=false}}));
@@ -712,7 +712,7 @@ async function renderMerchDashboard(container){
  container.innerHTML=heading('Visão geral','Consulte primeiro as lojas do roteiro de hoje e acompanhe a execução das visitas.','<span class="merch-status">'+(canManageMerch()?'Visão da gerência':'Área do promotor')+'</span>')+
  merchDailyRouteMarkup(route)+
  '<div class="cards">'+metric('Visitas no mês',monthVisits.length,'Registros do período')+metric('Visitas registradas',registered,'Estoque atualizado automaticamente')+metric('Rascunhos',drafts,'Registros ainda não concluídos')+metric('Lojas cadastradas',storeCount||0,'Unidades ativas')+'</div>'+
- '<div class="panel" style="margin-top:14px"><h3>Começar uma visita</h3><p class="note">Registre as fotos de antes e depois com GPS, data e hora e conte os produtos disponíveis (gôndola + depósito). A visita precisa corresponder a uma loja do roteiro do dia. Ao registrar, o estoque total da loja é atualizado imediatamente, sem aprovação.</p><div class="right" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn green" onclick="openMerchVisitEditor()">＋ Registrar visita</button><button class="btn light" onclick="go(&quot;merch_visits&quot;)">Ver visitas</button><button class="btn light" onclick="go(&quot;merch_stock&quot;)">Consultar estoque das lojas</button></div></div>';
+ '<div class="panel" style="margin-top:14px"><h3>Começar uma visita</h3><p class="note">Registre as fotos de antes e depois com GPS, exceto quando a loja estiver marcada com ruptura, e conte os produtos disponíveis (gôndola + depósito). A visita precisa corresponder a uma loja do roteiro do dia. Ao registrar, o estoque total da loja é atualizado imediatamente, sem aprovação.</p><div class="right" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn green" onclick="openMerchVisitEditor()">＋ Registrar visita</button><button class="btn light" onclick="go(&quot;merch_visits&quot;)">Ver visitas</button><button class="btn light" onclick="go(&quot;merch_stock&quot;)">Consultar estoque das lojas</button></div></div>';
  wireMerchDailyRouteButtons(container);
 }
 
@@ -875,6 +875,28 @@ async function renderMerchStock(container,chosenStore=''){
 window.refreshMerchStock=async()=>{try{await renderMerchStock($('view'),$('merch_stock_store')?.value||'')}catch(e){alert(e.message||'Não foi possível atualizar o estoque da loja.')}};
 window.closeMerchModal=()=>{$('merchmodalback').style.display='none'};
 window.closeMerchView=()=>{$('merchviewback').style.display='none'};
+
+function merchVisitManausDate(value){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value))}
+async function merchVisitStockout(storeId,dateValue){
+ const {data,error}=await supabase.from('merch_daily_stockouts').select('stockout').eq('promoter_id',session.user.id).eq('store_id',storeId).eq('work_date',merchVisitManausDate(dateValue)).maybeSingle();
+ if(error)throw error;return data?.stockout===true;
+}
+async function refreshMerchVisitPhotoRule(){
+ const state=window.currentMerchVisitEditor,store=$('mv_store'),date=$('mv_date'),label=$('mv_photo_rule'),note=$('mv_photo_rule_note');if(!state||!store?.value||!date?.value||!label||!note)return;
+ const storeId=store.value,dateValue=date.value;try{
+  const rupture=await merchVisitStockout(storeId,dateValue);
+  if(window.currentMerchVisitEditor!==state||store.value!==storeId||date.value!==dateValue)return;
+  label.textContent=rupture?'Ruptura informada • Fotos opcionais':'Registro fotográfico obrigatório';
+  note.textContent=rupture?'Esta loja está marcada com ruptura no roteiro. Você pode registrar a visita sem fotos. Se anexar fotos, permita o GPS.':'Anexe as fotos de antes e depois usando a câmera e permita a localização GPS.';
+  $('mv_before_label').textContent='Foto de ANTES'+(rupture?' (opcional)':' *');$('mv_after_label').textContent='Foto de DEPOIS'+(rupture?' (opcional)':' *');
+ }catch(e){label.textContent='Não foi possível consultar a ruptura';note.textContent='Atualize o roteiro e tente novamente. A situação será conferida ao registrar.'}
+}
+function validateMerchVisitPhotoRule(rupture,beforePresent,afterPresent,beforeMeta,afterMeta){
+ if(!rupture&&!beforePresent)throw Error('Anexe a foto de antes usando a câmera.');
+ if(!rupture&&!afterPresent)throw Error('Anexe a foto de depois usando a câmera.');
+ if(beforePresent&&!beforeMeta)throw Error('A foto de antes está sem GPS. Selecione novamente a foto e permita a localização.');
+ if(afterPresent&&!afterMeta)throw Error('A foto de depois está sem GPS. Selecione novamente a foto e permita a localização.');
+}
 window.openMerchVisitEditor=async(id=null,scheduledStoreId=null)=>{
  if(activeModule!=='merch'||!moduleAccess?.access_merch)return alert('Acesso ao Merchan não liberado.');
  try{
@@ -902,10 +924,10 @@ window.openMerchVisitEditor=async(id=null,scheduledStoreId=null)=>{
     <div class="field"><label>Loja *</label><select id="mv_store" required>${stores.map(s=>`<option value="${s.id}" ${s.id===(visit?.store_id||scheduledStoreId)?'selected':''}>${esc(s.store_name)} ${s.store_code?'• '+esc(s.store_code):''}</option>`).join('')}</select></div>
     <div class="field"><label>Data e hora da visita *</label><input id="mv_date" type="datetime-local" value="${merchDateTimeLocal(visit?.visited_at)}" required></div>
    </div>
-   <div class="panel" style="padding:12px;margin:10px 0"><b>Registro fotográfico obrigatório</b><p class="note">Use a câmera do aparelho nesta tela. Ao selecionar cada foto, o sistema solicita a localização do dispositivo e grava as coordenadas, a precisão estimada e a data/hora associadas à foto. Permita o acesso à localização quando o navegador solicitar.</p>
+   <div class="panel" style="padding:12px;margin:10px 0"><b id="mv_photo_rule">Verificando regra de fotos...</b><p class="note" id="mv_photo_rule_note">Aguarde a consulta da ruptura para esta loja.</p>
     <div class="merch-photo-grid">
-     <div class="merch-photo-box"><label>Foto de ANTES *</label><input id="mv_before" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="captureMerchPhotoLocation('before')">${beforeUrl?`<img src="${beforeUrl}" alt="Foto antes já anexada">`:'<small class="note">Ainda não anexada</small>'}<div id="mv_before_meta">${merchPhotoMetaHtml(photoMeta.before)}</div></div>
-     <div class="merch-photo-box"><label>Foto de DEPOIS *</label><input id="mv_after" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="captureMerchPhotoLocation('after')">${afterUrl?`<img src="${afterUrl}" alt="Foto depois já anexada">`:'<small class="note">Ainda não anexada</small>'}<div id="mv_after_meta">${merchPhotoMetaHtml(photoMeta.after)}</div></div>
+     <div class="merch-photo-box"><label id="mv_before_label">Foto de ANTES *</label><input id="mv_before" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="captureMerchPhotoLocation('before')">${beforeUrl?`<img src="${beforeUrl}" alt="Foto antes já anexada">`:'<small class="note">Ainda não anexada</small>'}<div id="mv_before_meta">${merchPhotoMetaHtml(photoMeta.before)}</div></div>
+     <div class="merch-photo-box"><label id="mv_after_label">Foto de DEPOIS *</label><input id="mv_after" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="captureMerchPhotoLocation('after')">${afterUrl?`<img src="${afterUrl}" alt="Foto depois já anexada">`:'<small class="note">Ainda não anexada</small>'}<div id="mv_after_meta">${merchPhotoMetaHtml(photoMeta.after)}</div></div>
     </div>
    </div>
    <div class="panel" style="padding:12px;margin:10px 0"><b>Estoque total por produto</b><p class="note">Informe o total disponível na loja, somando gôndola e depósito. Preencha todos os produtos ativos, inclusive com zero quando não houver saldo. Ao registrar a visita, o estoque desta loja será atualizado imediatamente.</p>
@@ -916,6 +938,7 @@ window.openMerchVisitEditor=async(id=null,scheduledStoreId=null)=>{
    <div class="actions"><button type="button" class="btn light" onclick="closeMerchModal()">Cancelar</button><button id="mv_register_btn" type="button" class="btn green" onclick="saveMerchVisit()">Registrar visita</button></div>
   </form>`;
   window.currentMerchVisitEditor={id,visit,stores,products,photoMeta};
+  $('mv_store').addEventListener('change',refreshMerchVisitPhotoRule);$('mv_date').addEventListener('change',refreshMerchVisitPhotoRule);await refreshMerchVisitPhotoRule();
   $('merchmodalback').style.display='flex';
  }catch(e){alert(e.message||'Não foi possível abrir o formulário da visita.')}
 };
@@ -945,15 +968,14 @@ window.saveMerchVisit=async()=>{
   });
   const beforeFile=$('mv_before').files?.[0]||null,afterFile=$('mv_after').files?.[0]||null;
   const beforeMeta=state.photoMeta?.before,afterMeta=state.photoMeta?.after;
-  if(!beforeFile&&!state.visit?.before_photo_path)throw new Error('Anexe a foto de antes usando a câmera.');
-  if(!afterFile&&!state.visit?.after_photo_path)throw new Error('Anexe a foto de depois usando a câmera.');
-  if(!beforeMeta)throw new Error('A foto de antes está sem GPS. Selecione novamente a foto e permita a localização.');
-  if(!afterMeta)throw new Error('A foto de depois está sem GPS. Selecione novamente a foto e permita a localização.');
+  const rupture=await merchVisitStockout(storeId,dateValue);
+  validateMerchVisitPhotoRule(rupture,!!(beforeFile||state.visit?.before_photo_path),!!(afterFile||state.visit?.after_photo_path),beforeMeta,afterMeta);
   let visitId=state.id;
   if(!visitId){
    visitId=crypto.randomUUID();
    const {error}=await supabase.from('merch_visits').insert({id:visitId,store_id:storeId,promoter_id:session.user.id,visited_at:new Date(dateValue).toISOString(),status:'rascunho',notes:$('mv_notes').value.trim()||null});
    if(error)throw error;
+   state.id=visitId;
   }else{
    const {error}=await supabase.from('merch_visits').update({store_id:storeId,visited_at:new Date(dateValue).toISOString(),notes:$('mv_notes').value.trim()||null,updated_at:new Date().toISOString()}).eq('id',visitId);
    if(error)throw error;
@@ -962,8 +984,8 @@ window.saveMerchVisit=async()=>{
   const beforePath=await uploadMerchPhoto(beforeFile,session.user.id,visitId,'antes');
   const afterPath=await uploadMerchPhoto(afterFile,session.user.id,visitId,'depois');
   const patch={
-   before_photo_latitude:beforeMeta.latitude,before_photo_longitude:beforeMeta.longitude,before_photo_accuracy:beforeMeta.accuracy,before_photo_captured_at:beforeMeta.captured_at,
-   after_photo_latitude:afterMeta.latitude,after_photo_longitude:afterMeta.longitude,after_photo_accuracy:afterMeta.accuracy,after_photo_captured_at:afterMeta.captured_at,
+   before_photo_latitude:beforeMeta?.latitude??null,before_photo_longitude:beforeMeta?.longitude??null,before_photo_accuracy:beforeMeta?.accuracy??null,before_photo_captured_at:beforeMeta?.captured_at??null,
+   after_photo_latitude:afterMeta?.latitude??null,after_photo_longitude:afterMeta?.longitude??null,after_photo_accuracy:afterMeta?.accuracy??null,after_photo_captured_at:afterMeta?.captured_at??null,
    updated_at:new Date().toISOString()
   };
   if(beforePath)patch.before_photo_path=beforePath;
@@ -992,7 +1014,7 @@ window.viewMerchVisit=async(id)=>{
   const itemRows=(items||[]).map(x=>`<tr><td>${esc(x.products?.sku||'—')}</td><td>${esc(x.product_name)}</td><td><b>${Number(x.quantity).toLocaleString('pt-BR')}</b></td></tr>`).join('');
   $('merchviewtitle').textContent='Visita • '+(v.merch_stores?.store_name||'Loja');
   $('merchviewbody').innerHTML=`<div class="docmeta"><div><small>Loja</small><b>${esc(v.merch_stores?.store_name||'—')}</b></div><div><small>Promotor</small><b>${esc(v.profiles?.full_name||v.profiles?.email||'—')}</b></div><div><small>Data da visita</small><b>${new Date(v.visited_at).toLocaleString('pt-BR')}</b></div><div><small>Status</small><b><span class="merch-status ${merchStatusClass(v.status)}">${merchStatusLabel(v.status)}</span></b></div></div>
-   <div class="merch-review-photos"><figure>${beforeUrl?`<img src="${beforeUrl}" alt="Antes da visita">`:'<div class="empty">Foto antes não disponível.</div>'}<figcaption>FOTO DE ANTES</figcaption>${merchPhotoMetaHtml(beforeMeta)}</figure><figure>${afterUrl?`<img src="${afterUrl}" alt="Depois da visita">`:'<div class="empty">Foto depois não disponível.</div>'}<figcaption>FOTO DE DEPOIS</figcaption>${merchPhotoMetaHtml(afterMeta)}</figure></div>
+   ${v.stockout_at_registration?'<p class="importalerts"><b>Ruptura informada na visita:</b> registro fotográfico opcional.</p>':''}<div class="merch-review-photos"><figure>${beforeUrl?`<img src="${beforeUrl}" alt="Antes da visita">`:'<div class="empty">Foto antes não disponível.</div>'}<figcaption>FOTO DE ANTES</figcaption>${merchPhotoMetaHtml(beforeMeta)}</figure><figure>${afterUrl?`<img src="${afterUrl}" alt="Depois da visita">`:'<div class="empty">Foto depois não disponível.</div>'}<figcaption>FOTO DE DEPOIS</figcaption>${merchPhotoMetaHtml(afterMeta)}</figure></div>
    <h3>Estoque contado na visita</h3><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produto</th><th>Quantidade total</th></tr></thead><tbody>${itemRows||'<tr><td colspan="3">Sem itens de estoque.</td></tr>'}</tbody></table></div>
    ${v.notes?`<p><b>Observações:</b> ${esc(v.notes)}</p>`:''}${v.review_notes?`<p class="importalerts"><b>Observação anterior:</b> ${esc(v.review_notes)}</p>`:''}`;
   $('merchviewback').style.display='flex';
