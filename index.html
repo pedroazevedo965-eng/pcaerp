@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102a43"><title>PCA ERP</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--cyan:#27a7c7;--bg:#f3f6fa;--ink:#203247;--muted:#718096;--line:#e3eaf1;--white:#fff;--green:#16845b;--red:#c44747;--amber:#a36a0a;--shadow:0 10px 30px rgba(16,42,67,.08)}*{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.loginback{min-height:100vh;background:linear-gradient(135deg,#102a43,#1769aa 70%,#27a7c7);display:flex;align-items:center;justify-content:center;padding:20px}.loginbox{background:#fff;border-radius:20px;padding:30px;width:min(430px,100%);box-shadow:0 22px 70px #071a2d55}.brandtag{font-size:11px;letter-spacing:2px;color:var(--blue);font-weight:800;margin-bottom:12px}.loginbox h1{margin:0;color:#17324d;font-size:28px}.loginbox p{color:var(--muted);line-height:1.5}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:700;color:#526579}.field input,.field select,.field textarea,.search{width:100%;padding:11px 12px;border:1px solid #d6e0ea;border-radius:9px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700}.btn:hover{filter:brightness(.96)}.btn.block{width:100%;padding:12px}.btn.light{background:#edf3f8;color:#29445e}.btn.danger{background:#fff0f0;color:#b33b3b}.btn.green{background:var(--green)}.loginhint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:15px}.error{color:#b42318;font-size:12px;white-space:pre-wrap}.success{color:var(--green);font-size:12px}.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:linear-gradient(180deg,#102a43,#123e62);color:white;padding:22px 15px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}.brand{font-size:20px;font-weight:850;letter-spacing:.5px;padding:4px 12px 25px}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#9fc5df;margin-top:5px}.navlabel{font-size:10px;color:#91aec4;text-transform:uppercase;letter-spacing:1.5px;padding:13px 12px 7px}.nav button{width:100%;border:0;background:transparent;color:#d5e3ed;text-align:left;padding:11px 12px;border-radius:9px;margin:2px 0;font-size:13px}.nav button.active,.nav button:hover{background:#ffffff20;color:#fff}.sidefoot{margin-top:auto;border-top:1px solid #ffffff25;padding:15px 12px;color:#c4d5e2;font-size:11px;line-height:1.5}.main{min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:5}.crumb{color:var(--muted);font-size:12px}.user{display:flex;align-items:center;gap:9px;font-weight:700;font-size:12px}.avatar{background:#e1f0fa;color:#1769aa;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:800}.content{padding:25px 28px;max-width:1500px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px}.heading h1{margin:0 0 5px;font-size:24px;color:#17324d}.heading p{margin:0;color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:var(--shadow)}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:24px;font-weight:800;margin:7px 0 3px;color:#17324d}.metric-note{font-size:11px;color:#91a0ae}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.panel h3{margin:0 0 14px;font-size:15px}.tools{display:flex;gap:8px;margin:12px 0}.search{max-width:360px}.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:11px 12px;white-space:nowrap;font-size:12px}th{background:#f7f9fc;color:#64788b;font-size:10px;text-transform:uppercase;letter-spacing:.6px}tr:last-child td{border-bottom:0}.empty{padding:32px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #ccd8e3;border-radius:12px}.pill{border-radius:99px;padding:4px 8px;background:#e8f5ee;color:#16734e;font-size:10px;font-weight:700}.pill.pending{background:#fff5df;color:#93610a}.pill.cancel{background:#ffeded;color:#ae3939}.note{font-size:11px;color:var(--muted);line-height:1.5}.modalback{position:fixed;inset:0;background:#0b1e30a8;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}.modal{background:white;border-radius:16px;width:min(700px,100%);max-height:90vh;overflow:auto;padding:20px;box-shadow:0 25px 70px #071a2d55}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.modalhead h2{margin:0;font-size:19px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:14px}.rowitems{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.rowitems .linegrid{display:grid;grid-template-columns:2fr .7fr .8fr .8fr auto;gap:8px;align-items:end}.rowitems input,.rowitems select{width:100%;padding:9px;border:1px solid #d6e0ea;border-radius:8px;min-width:0}.mobilebar{display:none}.loading{padding:25px;color:var(--muted)}.stocklow{color:var(--red);font-weight:700}.right{display:flex;gap:8px;align-items:center}.muted{color:var(--muted)}.docactions{display:flex;gap:6px;flex-wrap:wrap}.docactions .btn{padding:7px 9px;font-size:11px}.docmeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}.docmeta div{background:#f7f9fc;border-radius:8px;padding:10px}.docmeta small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.docmeta b{font-size:13px}.doctable{width:100%;border-collapse:collapse;min-width:0}.doctable th,.doctable td{white-space:normal}.doctotal{text-align:right;font-size:18px;font-weight:800;color:#17324d;margin-top:16px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.top{padding:0 14px}.content{padding:18px 14px 90px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.mobilebar{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;gap:4px;overflow-x:auto;background:#102a43;padding:7px max(7px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px #102a4325}.mobilebar button{flex:0 0 auto;border:0;border-radius:9px;background:transparent;color:#d5e3ed;padding:9px 10px;font-size:11px}.mobilebar button.active{background:#ffffff22;color:white}.heading{align-items:flex-start;flex-direction:column}.formgrid{grid-template-columns:1fr}.rowitems .linegrid{grid-template-columns:1fr 1fr}.rowitems .linegrid .wide{grid-column:1/-1}.right{flex-wrap:wrap}.top .crumb{max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media print{.side,.top,.mobilebar,.btn,.tools{display:none!important}.app{display:block}.content{padding:0}.card,.panel{box-shadow:none;break-inside:avoid}body{background:white}}
+
+.importcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.importcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:var(--shadow);min-width:0}.importcard h3{margin:0 0 8px;color:#17324d}.importcard p{font-size:12px;line-height:1.5;color:var(--muted);min-height:54px}.importcard input[type=file]{width:100%;font-size:12px;padding:10px;border:1px dashed #c8d6e3;border-radius:9px;background:#f8fafc;margin:8px 0}.importpreview{margin-top:14px}.importpreview .tablewrap{max-width:100%}.importalerts{padding:10px 12px;border-radius:9px;background:#fff5df;color:#805b13;font-size:12px;line-height:1.5;margin:10px 0}.importsuccess{padding:12px;border-radius:9px;background:#e8f5ee;color:#176d4d;font-size:13px;margin-top:12px}.importsample{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}@media(max-width:900px){.importcards{grid-template-columns:1fr}.importcard p{min-height:0}}
+
+/* PCA ERP — refinamentos responsivos para celular e tablet */
+html{ -webkit-text-size-adjust:100%; }
+body{ overflow-x:hidden; }
+@media(max-width:900px){
+  html,body{min-height:100%;width:100%;overflow-x:hidden}
+  .app{display:block;min-height:100dvh;width:100%;overflow-x:hidden}
+  .main{width:100%;min-width:0}
+  .top{height:auto;min-height:60px;padding:9px 12px;gap:8px}
+  .crumb{font-size:11px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .user{gap:7px;min-width:0;font-size:11px}
+  .user span{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .avatar{width:32px;height:32px;flex:0 0 32px}
+  .top .btn{min-height:38px;padding:8px 10px}
+  .content{width:100%;max-width:none;min-width:0;padding:16px 12px calc(94px + env(safe-area-inset-bottom))}
+  .heading{margin-bottom:15px}
+  .heading h1{font-size:22px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card,.panel{min-width:0;padding:13px;border-radius:11px}
+  .metric{font-size:20px}
+  .grid2{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tools{flex-wrap:wrap}
+  .search{max-width:none;width:100%}
+  .tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:640px}
+  .mobilebar{
+    display:flex;align-items:center;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;
+    scrollbar-width:none;min-height:58px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))
+  }
+  .mobilebar::-webkit-scrollbar{display:none}
+  .mobilebar button{flex:0 0 auto;min-height:42px;padding:10px 12px;font-size:12px;white-space:nowrap}
+  .modalback{
+    align-items:stretch;justify-content:stretch;padding:0;overflow:hidden;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)
+  }
+  .modal{
+    width:100%;max-width:none;height:100%;max-height:none;min-height:0;
+    margin:0;border-radius:0;padding:14px 13px 10px;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;box-shadow:none
+  }
+  .modalhead{
+    position:sticky;top:-14px;z-index:8;background:#fff;
+    margin:-14px -13px 10px;padding:13px 13px 11px;
+    border-bottom:1px solid var(--line);min-height:54px
+  }
+  .modalhead h2{font-size:18px;line-height:1.25;min-width:0}
+  .modalhead .btn{min-height:40px;flex:0 0 auto}
+  .formgrid{grid-template-columns:minmax(0,1fr);gap:0}
+  .field{margin:9px 0}
+  .field label{font-size:12px}
+  .field input,.field select,.field textarea,.search{
+    min-height:44px;font-size:16px;padding:11px 12px
+  }
+  .rowitems{padding:10px;margin:10px 0 12px}
+  .rowitems .linegrid{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:8px;align-items:end
+  }
+  .rowitems .linegrid .wide{grid-column:1/-1}
+  .rowitems .linegrid .field{min-width:0}
+  .rowitems .linegrid input,.rowitems .linegrid select{min-height:44px;font-size:16px}
+  .rowitems .linegrid .btn{min-width:44px;min-height:44px;align-self:end}
+  .rowitems #addline{width:100%;min-height:44px;margin-top:5px}
+  .rowitems #totalpreview{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+  .actions{
+    position:sticky;bottom:-10px;z-index:7;background:#fff;
+    margin:12px -13px -10px;padding:10px 13px calc(10px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);box-shadow:0 -5px 16px rgba(16,42,67,.06)
+  }
+  .actions .btn{min-height:44px;flex:1;padding:11px 10px}
+  #formmsg{padding:6px 0;overflow-wrap:anywhere}
+  .docmeta{grid-template-columns:minmax(0,1fr)}
+  .doctable{min-width:580px}
+  .importcards{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){
+  .content{padding-left:10px;padding-right:10px}
+  .cards{gap:8px}
+  .card{padding:11px}
+  .metric{font-size:18px}
+  .rowitems{padding:9px}
+  .modal{padding-left:11px;padding-right:11px}
+  .modalhead{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}
+  .actions{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}
+  .mobilebar button{padding-left:10px;padding-right:10px}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .app{grid-template-columns:215px minmax(0,1fr)}
+  .content{padding:20px 18px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rowitems .linegrid{grid-template-columns:minmax(0,2fr) minmax(70px,.7fr) minmax(120px,.9fr) minmax(110px,.9fr) auto}
+}
+
+/* PCA ERP — Dashboard gerencial */
+.dashboard-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-2px 0 16px}
+.dashboard-filter{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.dashboard-filter .field{margin:0;min-width:160px}
+.dashboard-filter input{min-height:40px}
+.dashboard-updated{font-size:11px;color:var(--muted)}
+.dashboard-kpis .card{position:relative;overflow:hidden}
+.dashboard-kpis .metric{font-size:23px}
+.dashboard-kpis .metric-note{line-height:1.4}
+.dashboard-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:14px;margin:14px 0}
+.dashboard-panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0;box-shadow:var(--shadow)}
+.dashboard-panel h3{font-size:15px;margin:0 0 5px;color:#17324d}
+.dashboard-subtitle{font-size:11px;color:var(--muted);margin:0 0 12px;line-height:1.45}
+.dashboard-bars{height:205px;display:flex;align-items:flex-end;gap:clamp(5px,1.5vw,14px);padding:12px 3px 0;border-bottom:1px solid var(--line)}
+.dashboard-month{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.dashboard-month-value{font-size:10px;font-weight:700;color:#526579;min-height:14px;white-space:nowrap}
+.dashboard-month-track{height:145px;width:min(100%,42px);display:flex;align-items:flex-end;justify-content:center}
+.dashboard-month-bar{width:100%;min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#27a7c7,#1769aa);transition:height .25s ease}
+.dashboard-month-label{font-size:10px;color:var(--muted);white-space:nowrap}
+.dashboard-status-list{display:grid;gap:12px;margin-top:8px}
+.dashboard-status-row{display:grid;grid-template-columns:95px minmax(0,1fr) 32px;gap:8px;align-items:center;font-size:11px}
+.dashboard-status-name{color:#526579}
+.dashboard-status-track{height:9px;border-radius:20px;background:#edf2f7;overflow:hidden}
+.dashboard-status-fill{height:100%;border-radius:20px;background:#1769aa}
+.dashboard-status-fill.draft{background:#9aa9b8}
+.dashboard-status-fill.done{background:#16845b}
+.dashboard-status-fill.cancel{background:#c44747}
+.dashboard-status-count{text-align:right;font-weight:700;color:#203247}
+.dashboard-mini-table{width:100%;min-width:0}
+.dashboard-mini-table th,.dashboard-mini-table td{padding:9px 7px;font-size:11px;white-space:normal}
+.dashboard-mini-table th:last-child,.dashboard-mini-table td:last-child{text-align:right}
+.dashboard-mini-table .rank{width:22px;color:#8191a2;font-weight:700}
+.dashboard-empty{padding:20px 10px;text-align:center;color:var(--muted);font-size:12px;background:#f8fafc;border-radius:9px}
+.dashboard-alert{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;background:#fff5df;color:#93610a;font-size:10px;font-weight:700}
+.dashboard-shortcuts{display:flex;gap:8px;flex-wrap:wrap}
+.dashboard-shortcuts .btn{min-height:40px}
+.dashboard-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.dashboard-latest .tablewrap{border:0;border-radius:0}
+.dashboard-latest table{min-width:600px}
+@media(max-width:900px){
+ .dashboard-toolbar{align-items:stretch}
+ .dashboard-filter{width:100%}
+ .dashboard-filter .field{flex:1;min-width:0}
+ .dashboard-filter .btn{min-height:42px}
+ .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-layout{grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}
+ .dashboard-panel{padding:13px}
+ .dashboard-bars{height:185px;gap:4px}
+ .dashboard-month-track{height:130px;width:min(100%,35px)}
+ .dashboard-month-value{font-size:9px}
+ .dashboard-month-label{font-size:9px}
+ .dashboard-mini-table{min-width:0}
+}
+@media(max-width:380px){
+ .dashboard-kpis .metric{font-size:19px}
+ .dashboard-status-row{grid-template-columns:83px minmax(0,1fr) 25px;gap:6px}
+ .dashboard-month-value{font-size:8px}
+}
+
+/* PCA ERP — Seletor de ambientes e Merchan */
+.module-picker{max-width:620px}
+.module-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.module-card{border:1px solid var(--line);border-radius:13px;padding:18px 13px;background:#f8fafc;text-align:left;min-width:0;cursor:pointer;transition:transform .12s,border-color .12s}
+.module-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.module-card strong{display:block;font-size:15px;color:#17324d;margin:8px 0 5px}
+.module-card span{display:block;font-size:11px;color:var(--muted);line-height:1.45}
+.module-card .module-icon{font-size:25px}
+.merch-modal{width:min(850px,100%);max-height:92vh}
+.merch-stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.merch-stock-row{border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
+.merch-stock-row label{font-size:12px;font-weight:700;display:block;margin-bottom:5px}
+.merch-stock-row small{display:block;font-size:10px;color:var(--muted);margin-bottom:6px}
+.merch-stock-row input{width:100%;min-height:42px;padding:9px 10px;border:1px solid #d6e0ea;border-radius:8px}
+.merch-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.merch-photo-box{border:1px dashed #b9c9d8;border-radius:10px;padding:12px;min-width:0;background:#f8fafc}
+.merch-photo-box label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.merch-photo-box input{width:100%;font-size:12px}
+.merch-photo-box img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:8px;margin-top:9px;background:#eaf0f5}
+.merch-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#edf3f8;color:#31516c;font-size:10px;font-weight:700}
+.merch-status.pending{background:#fff5df;color:#93610a}
+.merch-status.approved{background:#e8f5ee;color:#16734e}
+.merch-status.rejected{background:#ffeded;color:#ae3939}
+.merch-review-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.merch-review-photos figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px}
+.merch-review-photos img{width:100%;height:220px;object-fit:contain;background:#f3f6fa;border-radius:7px}
+.merch-review-photos figcaption{font-size:11px;color:var(--muted);font-weight:700;padding:6px 2px}
+.merch-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.merch-toolbar select{min-height:42px;padding:9px;border:1px solid #d6e0ea;border-radius:8px;min-width:220px}
+.merch-stock-note{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0}
+@media(max-width:900px){
+ .module-cards{grid-template-columns:minmax(0,1fr)}
+ .module-card{display:flex;align-items:center;gap:12px;padding:14px}
+ .module-card .module-icon{font-size:26px;width:34px;flex:0 0 34px}
+ .module-card strong{margin:0 0 4px}
+ .merch-modal{width:100%;max-height:100%;height:100%;border-radius:0}
+ .merch-stock-grid,.merch-photo-grid,.merch-review-photos{grid-template-columns:minmax(0,1fr)}
+ .merch-review-photos img{height:190px}
+}
+</style>
+</head>
+<body>
+<div id="authscreen" class="loginback"><div class="loginbox"><div class="brandtag">PCA ASSESSORIA EM VENDAS</div><h1>PCA ERP</h1><p id="authsubtitle">Entre para acessar a gestão da empresa.</p><div class="field"><label>E-mail</label><input id="auth_email" type="email" autocomplete="email" placeholder="seuemail@empresa.com"></div><div class="field"><label>Senha</label><input id="auth_password" type="password" autocomplete="current-password" placeholder="Mínimo de 10 caracteres"></div><div class="field hidden" id="auth_name_wrap"><label>Nome completo</label><input id="auth_name" autocomplete="name" placeholder="Nome do usuário"></div><button id="auth_submit" class="btn block">Entrar</button><div class="right" style="justify-content:space-between;margin-top:12px"><button class="btn light" id="toggle_signup">Criar primeiro acesso</button><button class="btn light" id="forgot_password">Esqueci a senha</button></div><div id="auth_msg" class="loginhint"></div></div></div>
+<div id="pending_screen" class="loginback hidden"><div class="loginbox"><div class="brandtag">PCA ASSESSORIA EM VENDAS</div><h1>Conta aguardando liberação</h1><p id="pending_msg">Seu usuário foi criado, mas ainda não tem acesso liberado.</p><button class="btn block" id="pending_logout">Sair</button></div></div>
+
+<div id="modulepickerscreen" class="loginback hidden">
+ <div class="loginbox module-picker">
+  <div class="brandtag">PCA ASSESSORIA EM VENDAS</div>
+  <h1>Escolha o sistema</h1>
+  <p>Entre no ambiente liberado para o seu usuário.</p>
+  <div id="modulecards" class="module-cards"></div>
+  <button class="btn light block" style="margin-top:14px" onclick="logoutPca()">Sair</button>
+ </div>
+</div>
+<div id="appscreen" class="app hidden"><aside class="side"><div class="brand">PCA ERP<small>GESTÃO INTELIGENTE</small></div><div class="navlabel">Principal</div><nav class="nav" id="sidenav"><button data-page="dashboard" class="active">▦　Visão geral</button><button data-page="pedidos">▤　Pedidos</button><button data-page="orcamentos">▧　Orçamentos</button><button data-page="clientes">♙　Clientes</button><button data-page="produtos">▣　Produtos e estoque</button><div class="navlabel">Gestão</div><button data-page="financeiro">＄　Financeiro</button><button data-page="relatorios">▥　Relatórios</button><button data-page="usuarios">⚙　Acessos</button><button data-page="importacao">⇧　Importação em massa</button><button data-page="notas_fiscais">▣　Faturamento / NF</button></nav><div class="sidefoot">PCA ASSESSORIA EM VENDAS<br><span id="sideuser">Ambiente conectado</span></div></aside><main class="main"><header class="top"><div class="crumb">PCA ERP　/　<span id="crumb">Visão geral</span></div><div class="user"><button id="switchmodule" class="btn light hidden" onclick="switchModule()">Trocar sistema</button><div class="avatar" id="avatar">P</div><span id="username">Administrador PCA</span><button id="logout" class="btn light">Sair</button></div></header><section class="content" id="view"><div class="loading">Carregando...</div></section></main></div>
+<nav class="mobilebar hidden" id="mobilebar"><button data-page="dashboard" class="active">Início</button><button data-page="pedidos">Pedidos</button><button data-page="orcamentos">Orçamentos</button><button data-page="clientes">Clientes</button><button data-page="produtos">Estoque</button><button data-page="financeiro">Financeiro</button><button data-page="relatorios">Relatórios</button><button data-page="usuarios">Acessos</button><button data-page="importacao">Importar</button><button data-page="notas_fiscais">NF</button></nav>
+<div class="modalback" id="modalback"><div class="modal"><div class="modalhead"><h2 id="modtitle">Novo cadastro</h2><button class="btn light" id="modalclose">Fechar</button></div><form id="recordform"><div id="formfields" class="formgrid"></div><div id="dynamicitems"></div><div id="formmsg" class="error"></div><div class="actions"><button type="button" class="btn light" id="modalcancel">Cancelar</button><button class="btn" type="submit">Salvar registro</button></div></form></div></div>
+<div class="modalback" id="docback"><div class="modal"><div class="modalhead"><h2 id="doctitle">Documento</h2><button class="btn light" id="docclose">Fechar</button></div><div id="docbody" style="padding-top:12px"></div><div class="actions"><button type="button" class="btn light" id="docpdf">Imprimir / Salvar PDF</button><button type="button" class="btn" id="docedit">Editar rascunho</button></div></div></div>
+
+<div class="modalback" id="merchmodalback"><div class="modal merch-modal"><div class="modalhead"><h2 id="merchmodtitle">Registrar visita</h2><button class="btn light" type="button" onclick="closeMerchModal()">Fechar</button></div><div id="merchmodalbody"></div></div></div>
+<div class="modalback" id="merchviewback"><div class="modal merch-modal"><div class="modalhead"><h2 id="merchviewtitle">Visita de merchandising</h2><button class="btn light" type="button" onclick="closeMerchView()">Fechar</button></div><div id="merchviewbody"></div></div></div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import * as XLSX from 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs';
+const SUPABASE_URL='https://ytgazutgefmcgmgtaaca.supabase.co';
+const SUPABASE_KEY='sb_publishable_ZNrn7WD0kM769Egk_u_4pg_ojEO7Fvv';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+let session=null,profile=null,page='dashboard',signupMode=false,editing=null,formKind=null,orderLines=[],defaultCommissionRate=1,moduleAccess=null,activeModule=null;
+const FARDO_KG=25;
+function fardoPrice(product){const base=Number(product?.price||0);return Number(product?.package_units||0)===FARDO_KG?base*FARDO_KG:base}
+function pricePerKg(fardoValue){return Number(fardoValue||0)/FARDO_KG}
+const $=id=>document.getElementById(id), money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), dateFmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+function msg(id,text,cls=''){const el=$(id);el.className=cls;el.textContent=text}
+function show(which){['authscreen','pending_screen','modulepickerscreen','appscreen','mobilebar'].forEach(id=>$(id).classList.add('hidden'));$(which).classList.remove('hidden');if(which==='appscreen')$('mobilebar').classList.remove('hidden')}
+function toggleAuthMode(){signupMode=!signupMode;$('auth_name_wrap').classList.toggle('hidden',!signupMode);$('auth_submit').textContent=signupMode?'Criar conta':'Entrar';$('toggle_signup').textContent=signupMode?'Já tenho conta':'Criar primeiro acesso';$('authsubtitle').textContent=signupMode?'Cadastre o primeiro acesso do Administrador PCA.':'Entre para acessar a gestão da empresa.';msg('auth_msg','')}
+$('toggle_signup').onclick=toggleAuthMode;
+$('auth_submit').onclick=async()=>{const email=$('auth_email').value.trim().toLowerCase(),password=$('auth_password').value;msg('auth_msg','');if(!email||!password)return msg('auth_msg','Informe e-mail e senha.','error');$('auth_submit').disabled=true;try{if(signupMode){const full_name=$('auth_name').value.trim();if(!full_name)return msg('auth_msg','Informe seu nome completo.','error');if(password.length<10)return msg('auth_msg','Use uma senha com pelo menos 10 caracteres.','error');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name}}});if(error)throw error;if(data.session){session=data.session;await checkUser()}else{msg('auth_msg','Cadastro iniciado. Confirme seu e-mail pelo link recebido. Depois volte para esta página e entre com sua senha.','success')}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;await checkUser()}}catch(e){msg('auth_msg',e.message||'Não foi possível autenticar.','error')}finally{$('auth_submit').disabled=false}};
+$('forgot_password').onclick=async()=>{const email=$('auth_email').value.trim();if(!email)return msg('auth_msg','Informe seu e-mail para receber o link de redefinição.','error');const {error}=await supabase.auth.resetPasswordForEmail(email);msg('auth_msg',error?error.message:'Se o endereço estiver cadastrado, você receberá um link para redefinir a senha.','success')};
+$('logout').onclick=$('pending_logout').onclick=async()=>{await supabase.auth.signOut();session=null;profile=null;moduleAccess=null;activeModule=null;show('authscreen')};
+
+
+function availablePcaModules(){const a=moduleAccess||{},admin=profile?.role==='administrador',list=[];if(admin||a.access_sales)list.push('sales');if(admin||a.access_merch)list.push('merch');return list}
+function moduleName(key){return ({sales:'ERP / Vendas',merch:'Merchan'})[key]||key}
+function showModulePicker(){const modules=availablePcaModules();if(!modules.length){show('pending_screen');$('pending_msg').textContent='Seu usuário ainda não possui acesso liberado. Solicite a liberação do ERP/Vendas ou do Merchan.';return}const detail={sales:{icon:'🧾',title:'ERP / Vendas',desc:'Módulos do ERP conforme o perfil: vendedor, gerente, financeiro, estoque ou administrador.'},merch:{icon:'📸',title:'Merchan',desc:'Presença diária, visitas, fotos de antes/depois e estoque por loja.'}};$('modulecards').innerHTML=modules.map(k=>`<button type="button" class="module-card" onclick="enterModule('${k}')"><span class="module-icon">${detail[k].icon}</span><span><strong>${detail[k].title}</strong><span>${detail[k].desc}</span></span></button>`).join('');$('switchmodule').classList.add('hidden');show('modulepickerscreen')}
+function applyModuleNavigation(){const role=profile?.role;let items=[];if(activeModule==='merch'){items=[['merch_dashboard','▦　Visão geral'],['merch_attendance','🕘　Presença'],['merch_visits','📸　Visitas'],['merch_stores','▣　Lojas'],['merch_stock','▤　Estoque por loja']];if(canManageMerch())items.push(['merch_promoters','♙　Cadastro de promotores'],['merch_reports','▤　Relatórios'])}else{items=[['dashboard','▦　Visão geral']];if(['administrador','gerente','supervisor','vendedor'].includes(role))items.push(['pedidos','▤　Pedidos'],['orcamentos','▧　Orçamentos'],['clientes','♙　Clientes']);if(['administrador','gerente','supervisor','estoque'].includes(role))items.push(['produtos','▣　Produtos e estoque']);if(['administrador','gerente','financeiro'].includes(role))items.push(['financeiro','＄　Financeiro']);if(['administrador','gerente','supervisor','vendedor'].includes(role))items.push(['relatorios','▥　Relatórios']);if(role==='administrador')items.push(['usuarios','⚙　Acessos'],['importacao','⇧　Importação em massa']);if(['administrador','gerente','supervisor','financeiro'].includes(role))items.push(['notas_fiscais','▣　Faturamento / NF'])}const markup=items.map(([key,label])=>`<button data-page="${key}">${label}</button>`).join('');$('sidenav').innerHTML=markup;$('mobilebar').innerHTML=items.map(([key,label])=>`<button data-page="${key}">${label.replace(/^.{1,2}\\s+/,'')}</button>`).join('');$('switchmodule').classList.toggle('hidden',availablePcaModules().length<2);$('crumb').textContent=activeModule==='merch'?'Merchan':'ERP / Vendas'}
+window.enterModule=(key)=>{if(!availablePcaModules().includes(key))return alert('Este sistema não está liberado para o seu usuário.');activeModule=key;applyModuleNavigation();show('appscreen');$('username').textContent=profile?.full_name||session?.user?.email||'Usuário PCA';$('sideuser').textContent=(profile?.role||'').toUpperCase()+' • '+moduleName(key);$('avatar').textContent=(profile?.full_name||'P').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();go(key==='merch'?'merch_dashboard':'dashboard')};
+window.switchModule=()=>showModulePicker();
+window.logoutPca=async()=>{await supabase.auth.signOut();session=null;profile=null;moduleAccess=null;activeModule=null;show('authscreen')};
+
+async function checkUser(){if(!session){show('authscreen');return}const {data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(error)throw error;profile=data;if(!profile){show('pending_screen');$('pending_msg').textContent='Seu perfil ainda está sendo criado. Saia e entre novamente em instantes.';return}if(!profile.active){if(session.user.email?.toLowerCase()==='pedroazevedo965@gmail.com'){show('pending_screen');$('pending_msg').innerHTML='Seu e-mail foi autorizado como primeiro administrador. <button class="btn green block" id="claimadmin" style="margin-top:14px">Ativar Administrador PCA</button><div id="claimmsg" class="loginhint"></div>'; $('claimadmin').onclick=claimAdmin}else{show('pending_screen');$('pending_msg').textContent='Sua conta foi criada, mas aguarda liberação do Administrador PCA.'}return}const {data:access,error:accessError}=await supabase.from('user_module_access').select('*').eq('user_id',profile.id).maybeSingle();if(accessError)throw accessError;moduleAccess=access||{access_sales:profile.role==='administrador',access_merch:profile.role==='administrador',merch_role:profile.role==='administrador'?'gerencia':'promotor'};showModulePicker()}
+async function claimAdmin(){const {error}=await supabase.rpc('pca_claim_first_admin',{p_email:session.user.email});if(error){$('claimmsg').textContent=error.message;return}await checkUser()}
+supabase.auth.onAuthStateChange((_event,s)=>{session=s;setTimeout(()=>checkUser().catch(e=>{show('authscreen');msg('auth_msg',e.message,'error')}),0)});
+const labels={dashboard:'Visão geral',pedidos:'Pedidos',orcamentos:'Orçamentos',clientes:'Clientes',produtos:'Produtos e estoque',financeiro:'Financeiro',relatorios:'Relatórios',usuarios:'Acessos',importacao:'Importação em massa',notas_fiscais:'Faturamento / Notas fiscais',merch_dashboard:'Dashboard Merchan',merch_attendance:'Presença diária',merch_visits:'Visitas',merch_stores:'Lojas',merch_stock:'Estoque por loja',merch_promoters:'Cadastro de promotores',merch_reports:'Relatórios'};
+function go(p){page=p;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=labels[p];render().catch(e=>{ $('view').innerHTML='<div class="panel"><b>Não foi possível carregar esta tela.</b><p class="error"></p></div>'; $('view').querySelector('.error').textContent=e.message})}
+$('sidenav').onclick=e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)};$('mobilebar').onclick=e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)};
+function heading(t,sub,action=''){return `<div class="heading"><div><h1>${t}</h1><p>${sub}</p></div>${action}</div>`}function metric(l,v,n=''){return `<div class="card"><div class="metric-label">${l}</div><div class="metric">${v}</div><div class="metric-note">${n}</div></div>`}function btn(label,onclick,klass=''){return `<button class="btn ${klass}" onclick="${onclick}">${label}</button>`}
+const isAdmin=()=>profile?.role==='administrador',hasFinance=()=>['administrador','gerente','financeiro'].includes(profile?.role),hasStock=()=>['administrador','gerente','supervisor','estoque'].includes(profile?.role),hasSales=()=>['administrador','gerente','supervisor','vendedor'].includes(profile?.role),canInvoice=()=>['administrador','gerente','supervisor','financeiro'].includes(profile?.role);
+async function count(table){const {count,error}=await supabase.from(table).select('*',{count:'exact',head:true});if(error)throw error;return count||0}
+function localDateStr(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+function reportAggregate(rows){const map=new Map();for(const r of rows){const sid=r.seller_id||'sem-vendedor',name=r.seller?.full_name||r.seller?.email||'Vendedor não identificado';const total=Number(r.total||0),rate=Number(r.commission_rate??1),commission=total*rate/100;let a=map.get(sid);if(!a){a={seller_id:sid,seller_name:name,orders:0,sales:0,commission:0};map.set(sid,a)}a.orders++;a.sales+=total;a.commission+=commission}return [...map.values()].sort((a,b)=>b.sales-a.sales)}
+
+function sellerReportItemRows(orders){
+ const out=[];
+ (orders||[]).forEach(o=>{
+  const items=o.order_items||[];
+  items.forEach(it=>{
+   const quantity=Number(it.quantity||0),unitPrice=Number(it.unit_price||0),discount=Number(it.discount_amount||0);
+   const subtotal=Number(it.subtotal??(quantity*unitPrice-discount));
+   const rate=Number(o.commission_rate??1);
+   out.push({
+    order_number:o.order_number,order_id:o.id,created_at:o.created_at,
+    customer:o.customers?.name||'Cliente não identificado',
+    product:it.product_name||'Item sem descrição',
+    quantity:quantity,unit_price:unitPrice,discount:discount,subtotal:subtotal,
+    rate:rate,commission:subtotal*rate/100,
+    seller:o.seller?.full_name||o.seller?.email||'Vendedor não identificado',
+    representative:o.representative||'—',
+    status:o.status
+   });
+  });
+ });
+ return out;
+}
+function sellerReportCsvCell(value){return '"'+String(value??'').replaceAll('"','""')+'"'}
+window.refreshSellerReport=async(mode)=>{
+ try{
+  const prefix=mode==='commission'?'commission':'sales';
+  const target=$(prefix+'_results'),start=$(prefix+'_from')?.value,end=$(prefix+'_to')?.value,seller=$(prefix+'_seller')?.value||'';
+  if(!target)return;
+  if(!start||!end||start>end)throw new Error('Informe um período válido.');
+  target.innerHTML='<div class="loading">Calculando vendas e itens...</div>';
+  let q=supabase.from('orders').select('id,order_number,total,status,created_at,seller_id,representative,commission_rate,customers(name),seller:profiles!orders_seller_id_fkey(full_name,email),order_items(id,product_name,quantity,unit_price,discount_amount,subtotal)').in('status',['confirmado','concluido']).gte('created_at',start+'T00:00:00').lte('created_at',end+'T23:59:59').order('created_at',{ascending:false});
+  if(seller)q=q.eq('seller_id',seller);
+  const {data,error}=await q;if(error)throw error;
+  const orders=data||[],summary=reportAggregate(orders),details=sellerReportItemRows(orders);
+  if(mode==='commission'){window.commissionReportCache=orders;window.commissionReportDetailCache=details}
+  else{window.salesReportCache=orders;window.salesReportDetailCache=details}
+  const grandSales=orders.reduce((s,x)=>s+Number(x.total||0),0);
+  const grandCommission=orders.reduce((s,x)=>s+Number(x.total||0)*Number(x.commission_rate??1)/100,0);
+  const grandOrders=orders.length,grandQuantity=details.reduce((s,x)=>s+x.quantity,0);
+  const summaryRows=summary.map(x=>'<tr><td>'+esc(x.seller_name)+'</td><td>'+x.orders+'</td><td>'+money(x.sales)+'</td>'+(mode==='commission'?'<td>'+Number(x.sales?x.commission/x.sales*100:0).toFixed(2).replace('.',',')+'%</td><td><b>'+money(x.commission)+'</b></td>':'<td>'+money(x.commission)+'</td>')+'</tr>').join('');
+  const detailRows=details.map(x=>'<tr><td>#'+x.order_number+'</td><td>'+esc(x.customer)+'</td><td>'+dateFmt(String(x.created_at||'').slice(0,10))+'</td><td>'+esc(x.product)+'</td><td>'+x.quantity.toLocaleString('pt-BR')+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.subtotal)+'</td>'+(mode==='commission'?'<td>'+x.rate.toFixed(2).replace('.',',')+'%</td>':'')+'<td><b>'+money(x.commission)+'</b></td><td>'+esc(x.seller)+'</td><td>'+esc(x.representative)+'</td></tr>').join('');
+  const totalRow='<tr><th colspan="4">Total dos itens</th><th>'+grandQuantity.toLocaleString('pt-BR')+'</th><th>—</th><th>'+money(grandSales)+'</th>'+(mode==='commission'?'<th>—</th>':'')+'<th>'+money(grandCommission)+'</th><th colspan="2">—</th></tr>';
+  target.innerHTML='<div class="cards">'+metric('Pedidos apurados',grandOrders)+metric('Vendas apuradas',money(grandSales))+metric('Comissão total',money(grandCommission))+metric('Itens / quantidade',grandQuantity.toLocaleString('pt-BR'),'Quantidade total em fardos')+'</div>'+
+   (summary.length?'<h4 style="margin:18px 0 8px">Resumo por vendedor</h4><div class="tablewrap"><table><thead><tr><th>Vendedor</th><th>Pedidos</th><th>Vendas</th>'+(mode==='commission'?'<th>Taxa efetiva</th><th>Comissão</th>':'<th>Comissão</th>')+'</tr></thead><tbody>'+summaryRows+'<tr><th>Total geral</th><th>'+grandOrders+'</th><th>'+money(grandSales)+'</th>'+(mode==='commission'?'<th>'+Number(grandSales?grandCommission/grandSales*100:0).toFixed(2).replace('.',',')+'%</th>':'<th>—</th>')+'<th>'+money(grandCommission)+'</th></tr></tbody></table></div>':'')+
+   '<h4 style="margin:18px 0 8px">'+(mode==='commission'?'Detalhamento da comissão por cliente e item':'Detalhamento das vendas por cliente e item')+'</h4>'+
+   (details.length?'<div class="tablewrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Data da venda</th><th>Item</th><th>Quantidade (fardos)</th><th>Preço unitário (fardo 25 kg)</th><th>Subtotal do item</th>'+(mode==='commission'?'<th>Taxa</th>':'')+'<th>Comissão</th><th>Vendedor</th><th>Representada</th></tr></thead><tbody>'+detailRows+totalRow+'</tbody></table></div>':'<div class="empty">Não há itens de pedidos confirmados ou concluídos no período selecionado.</div>')+
+   '<p class="note" style="margin-top:9px">A comissão por item é calculada sobre o subtotal líquido da linha (após desconto), usando a taxa gravada no respectivo pedido. O total dos itens corresponde à comissão total do pedido.</p>';
+ }catch(e){
+  const target=$(mode==='commission'?'commission_results':'sales_results');
+  if(target)target.innerHTML='<p class="error">'+esc(e.message||'Falha ao gerar relatório.')+'</p>';
+ }
+};
+window.exportSellerReport=(mode)=>{
+ const rows=mode==='commission'?window.commissionReportDetailCache:window.salesReportDetailCache;
+ if(!rows?.length)return alert('Não há itens para exportar com os filtros selecionados.');
+ const data=rows.map(r=>({
+  pedido:r.order_number,cliente:r.customer,data_venda:String(r.created_at||'').slice(0,10),
+  item:r.product,quantidade_fardos:r.quantity,preco_unitario_fardo_25kg:r.unit_price,
+  desconto:r.discount,subtotal_item:r.subtotal,taxa_comissao_percentual:r.rate,
+  comissao:r.commission,vendedor:r.seller,representada:r.representative,status:r.status
+ }));
+ const cols=Object.keys(data[0]),csv=[cols.join(';'),...data.map(row=>cols.map(k=>sellerReportCsvCell(row[k])).join(';'))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+ a.download=mode==='commission'?'pca-comissoes-detalhadas-por-item.csv':'pca-vendas-detalhadas-por-item.csv';a.click();URL.revokeObjectURL(a.href);
+};
+window.printSellerReport=(mode)=>{
+ const rows=mode==='commission'?window.commissionReportDetailCache:window.salesReportDetailCache;
+ if(!rows?.length)return alert('Não há itens para imprimir com os filtros selecionados.');
+ const commission=mode==='commission',w=window.open('','_blank');
+ if(!w)return alert('Permita pop-ups para gerar o relatório PDF.');
+ const totalSales=rows.reduce((s,x)=>s+x.subtotal,0),totalCommission=rows.reduce((s,x)=>s+x.commission,0),totalQty=rows.reduce((s,x)=>s+x.quantity,0);
+ const body=rows.map(x=>'<tr><td>#'+x.order_number+'</td><td>'+esc(x.customer)+'</td><td>'+dateFmt(String(x.created_at||'').slice(0,10))+'</td><td>'+esc(x.product)+'</td><td>'+x.quantity.toLocaleString('pt-BR')+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.subtotal)+'</td>'+(commission?'<td>'+x.rate.toFixed(2).replace('.',',')+'%</td>':'')+'<td>'+money(x.commission)+'</td><td>'+esc(x.seller)+'</td><td>'+esc(x.representative)+'</td></tr>').join('');
+ const cols='<th>Pedido</th><th>Cliente</th><th>Data da venda</th><th>Item</th><th>Qtd. (fardos)</th><th>Preço unit. (fardo 25 kg)</th><th>Subtotal</th>'+(commission?'<th>Taxa</th>':'')+'<th>Comissão</th><th>Vendedor</th><th>Representada</th>';
+ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+(commission?'Comissões':'Vendas')+' detalhadas</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial;color:#203247}h1{color:#102a43;font-size:18px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:6px;border-bottom:1px solid #dce4ec;text-align:left;white-space:normal}th{background:#f3f6fa;font-size:9px}tfoot th{font-size:11px}.totals{margin-top:12px;font-size:11px;font-weight:bold;display:flex;gap:25px}</style></head><body><h1>PCA ASSESSORIA EM VENDAS</h1><h2>'+(commission?'Apuração de comissões':'Relatório de vendas')+' por cliente e item</h2><p>Período: '+esc($(commission?'commission_from':'sales_from')?.value||'')+' a '+esc($(commission?'commission_to':'sales_to')?.value||'')+'</p><table><thead><tr>'+cols+'</tr></thead><tbody>'+body+'</tbody></table><div class="totals"><span>Quantidade: '+totalQty.toLocaleString('pt-BR')+' fardos</span><span>Vendas líquidas: '+money(totalSales)+'</span><span>Comissão: '+money(totalCommission)+'</span></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>';
+ w.document.open();w.document.write(html);w.document.close();
+};
+function monthLabel(d){return d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}
+function localIsoBoundary(d){const minutes=-d.getTimezoneOffset(),sign=minutes>=0?'+':'-',abs=Math.abs(minutes),hh=String(Math.floor(abs/60)).padStart(2,'0'),mm=String(abs%60).padStart(2,'0');return localDateStr(d)+'T00:00:00'+sign+hh+':'+mm}
+async function renderDashboard(container,requestedMonth=''){
+ const now=new Date(),defaultMonth=localDateStr(now).slice(0,7),monthValue=requestedMonth||defaultMonth;
+ const monthParts=monthValue.split('-').map(Number),year=monthParts[0],month=monthParts[1];
+ if(!year||!month||month<1||month>12)throw new Error('Selecione um mês válido.');
+ const monthStart=new Date(year,month-1,1),monthEnd=new Date(year,month,1),sixMonthStart=new Date(year,month-6,1),today=localDateStr(now);
+ const monthStartIso=localIsoBoundary(monthStart),monthEndIso=localIsoBoundary(monthEnd),trendStartIso=localIsoBoundary(sixMonthStart);
+ const financeAllowed=hasFinance();
+ const [ordersResult,customersResult,productsResult,receivablesResult]=await Promise.all([
+  supabase.from('orders').select('id,order_number,customer_id,seller_id,total,status,created_at,customers(name),seller:profiles!orders_seller_id_fkey(full_name,email)').gte('created_at',trendStartIso).lt('created_at',monthEndIso).order('created_at',{ascending:false}).limit(2000),
+  supabase.from('customers').select('id',{count:'exact',head:true}).eq('active',true),
+  supabase.from('products').select('id,name,sku,stock_quantity,min_stock,active').eq('active',true).order('name').limit(2000),
+  financeAllowed?supabase.from('receivables').select('amount,paid_amount,status,due_date').limit(5000):Promise.resolve({data:[],error:null})
+ ]);
+ for(const result of [ordersResult,customersResult,productsResult,receivablesResult])if(result.error)throw result.error;
+ const allOrders=ordersResult.data||[],products=productsResult.data||[],receivables=receivablesResult.data||[];
+ const inSelectedMonth=o=>{const d=new Date(o.created_at);return d.getFullYear()===year&&d.getMonth()===month-1};
+ const monthOrders=allOrders.filter(inSelectedMonth),salesOrders=monthOrders.filter(o=>['confirmado','concluido'].includes(o.status));
+ const salesTotal=salesOrders.reduce((s,o)=>s+Number(o.total||0),0),ticket=salesOrders.length?salesTotal/salesOrders.length:0;
+ const openReceivables=receivables.filter(r=>!['pago','cancelado'].includes(r.status)&&Number(r.amount||0)>Number(r.paid_amount||0));
+ const outstanding=openReceivables.reduce((s,r)=>s+Math.max(0,Number(r.amount||0)-Number(r.paid_amount||0)),0);
+ const overdue=openReceivables.filter(r=>r.due_date&&r.due_date<today).reduce((s,r)=>s+Math.max(0,Number(r.amount||0)-Number(r.paid_amount||0)),0);
+ const lowStock=products.filter(p=>Number(p.stock_quantity||0)<=Number(p.min_stock||0));
+ const labels={rascunho:'Rascunho',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
+ const statuses=['rascunho','confirmado','concluido','cancelado'];
+ const counts=Object.fromEntries(statuses.map(st=>[st,monthOrders.filter(o=>o.status===st).length]));
+ const totalStatus=Math.max(1,monthOrders.length);
+ const statusRows=statuses.map(st=>{const cls=st==='rascunho'?'draft':st==='concluido'?'done':st==='cancelado'?'cancel':'';return `<div class="dashboard-status-row"><span class="dashboard-status-name">${labels[st]}</span><div class="dashboard-status-track"><div class="dashboard-status-fill ${cls}" style="width:${Math.max(0,Math.min(100,counts[st]/totalStatus*100))}%"></div></div><span class="dashboard-status-count">${counts[st]}</span></div>`}).join('');
+ const months=Array.from({length:6},(_,i)=>new Date(year,month-1-5+i,1));
+ const monthly=months.map(d=>{const key=localDateStr(d).slice(0,7),value=allOrders.filter(o=>{const created=new Date(o.created_at);return created.getFullYear()===d.getFullYear()&&created.getMonth()===d.getMonth()&&['confirmado','concluido'].includes(o.status)}).reduce((s,o)=>s+Number(o.total||0),0);return {key,label:monthLabel(d),value}});
+ const maxMonthly=Math.max(1,...monthly.map(x=>x.value));
+ const chart=monthly.map(m=>`<div class="dashboard-month" title="${m.label}: ${money(m.value)}"><div class="dashboard-month-value">${m.value?money(m.value):'—'}</div><div class="dashboard-month-track"><div class="dashboard-month-bar" style="height:${Math.max(m.value?4:0,m.value/maxMonthly*100)}%"></div></div><div class="dashboard-month-label">${esc(m.label)}</div></div>`).join('');
+ const sellerMap=new Map();
+ for(const o of salesOrders){const key=o.seller_id||'sem-vendedor',name=o.seller?.full_name||o.seller?.email||'Sem vendedor';const a=sellerMap.get(key)||{name,orders:0,total:0};a.orders++;a.total+=Number(o.total||0);sellerMap.set(key,a)}
+ const sellers=[...sellerMap.values()].sort((a,b)=>b.total-a.total).slice(0,5);
+ const sellerRows=sellers.map((s,i)=>`<tr><td class="rank">${i+1}</td><td>${esc(s.name)}</td><td>${s.orders}</td><td><b>${money(s.total)}</b></td></tr>`).join('');
+ let topProducts=[];
+ if(salesOrders.length){const ids=salesOrders.slice(0,1000).map(o=>o.id);const {data,error}=await supabase.from('order_items').select('order_id,product_name,quantity,subtotal').in('order_id',ids).limit(5000);if(error)throw error;const map=new Map();for(const it of data||[]){const key=it.product_name||'Produto';const a=map.get(key)||{name:key,quantity:0,total:0};a.quantity+=Number(it.quantity||0);a.total+=Number(it.subtotal||0);map.set(key,a)}topProducts=[...map.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,5)}
+ const productRows=topProducts.map((p,i)=>`<tr><td class="rank">${i+1}</td><td>${esc(p.name)}</td><td>${p.quantity.toLocaleString('pt-BR')}</td><td><b>${money(p.total)}</b></td></tr>`).join('');
+ const lowRows=lowStock.slice(0,6).map(p=>`<tr><td>${esc(p.name)}</td><td class="stocklow">${Number(p.stock_quantity).toLocaleString('pt-BR')}</td><td>${Number(p.min_stock).toLocaleString('pt-BR')}</td></tr>`).join('');
+ const recent=monthOrders.slice(0,6);
+ const recentRows=recent.map(o=>`<tr><td>#${o.order_number}</td><td>${esc(o.customers?.name||'—')}</td><td>${dateFmt(String(o.created_at||'').slice(0,10))}</td><td>${money(o.total)}</td><td><span class="pill ${o.status==='rascunho'?'pending':o.status==='cancelado'?'cancel':''}">${labels[o.status]||esc(o.status)}</span></td><td><button class="btn light" style="padding:6px 8px;font-size:10px" onclick="viewDocument('pedidos','${o.id}')">Abrir</button></td></tr>`).join('');
+ const title=monthStart.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ container.innerHTML=heading('Dashboard','Visão gerencial das vendas, pedidos, recebimentos e estoque.')+`
+ <div class="dashboard-toolbar"><div class="dashboard-filter"><div class="field"><label>Período de análise</label><input type="month" id="dashboard_month" value="${monthValue}" max="${defaultMonth}"></div><button class="btn" onclick="refreshDashboard()">Atualizar painel</button></div><span class="dashboard-updated">Dados atualizados em ${new Date().toLocaleString('pt-BR')}</span></div>
+ <div class="cards dashboard-kpis">
+  ${metric('Faturamento',money(salesTotal),title+' • pedidos confirmados e concluídos')}
+  ${metric('Pedidos no período',monthOrders.length,salesOrders.length+' confirmados/concluídos')}
+  ${metric('Ticket médio',money(ticket),'Média por pedido confirmado/concluído')}
+  ${metric('A receber',financeAllowed?money(outstanding):'Restrito',financeAllowed?openReceivables.length+' títulos em aberto':'Acesso conforme perfil')}
+ </div>
+ <div class="dashboard-layout">
+  <section class="dashboard-panel"><div class="dashboard-section-head"><h3>Faturamento mensal</h3><span class="dashboard-alert">Últimos 6 meses</span></div><p class="dashboard-subtitle">Somente pedidos confirmados ou concluídos. O mês selecionado define o fim do gráfico.</p><div class="dashboard-bars">${chart}</div></section>
+  <section class="dashboard-panel"><h3>Situação dos pedidos</h3><p class="dashboard-subtitle">${title} • distribuição por status</p><div class="dashboard-status-list">${statusRows}</div><div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:11px"><span class="muted">Pedidos cancelados</span><b>${counts.cancelado}</b></div></section>
+ </div>
+ <div class="dashboard-layout">
+  <section class="dashboard-panel"><h3>Vendas por vendedor</h3><p class="dashboard-subtitle">Ranking do período por faturamento confirmado/concluído.</p>${sellerRows?`<div class="tablewrap"><table class="dashboard-mini-table"><thead><tr><th>#</th><th>Vendedor</th><th>Pedidos</th><th>Vendas</th></tr></thead><tbody>${sellerRows}</tbody></table></div>`:'<div class="dashboard-empty">Nenhuma venda confirmada neste período.</div>'}</section>
+  <section class="dashboard-panel"><h3>Produtos mais vendidos</h3><p class="dashboard-subtitle">Quantidade de fardos/unidades registradas nos pedidos do período.</p>${productRows?`<div class="tablewrap"><table class="dashboard-mini-table"><thead><tr><th>#</th><th>Produto</th><th>Qtd.</th><th>Valor</th></tr></thead><tbody>${productRows}</tbody></table></div>`:'<div class="dashboard-empty">Ainda não há itens vendidos no período.</div>'}</section>
+ </div>
+ <div class="dashboard-layout">
+  <section class="dashboard-panel"><div class="dashboard-section-head"><h3>Estoque em atenção</h3><span class="dashboard-alert">${lowStock.length} produtos</span></div><p class="dashboard-subtitle">Produtos ativos cujo saldo está igual ou abaixo do estoque mínimo.</p>${lowRows?`<div class="tablewrap"><table class="dashboard-mini-table"><thead><tr><th>Produto</th><th>Saldo</th><th>Mínimo</th></tr></thead><tbody>${lowRows}</tbody></table></div>`:'<div class="dashboard-empty">Nenhum produto abaixo do estoque mínimo.</div>'}${btn('Abrir estoque',"go('produtos')",'light')}</section>
+  <section class="dashboard-panel"><h3>Financeiro</h3>${financeAllowed?`<p class="dashboard-subtitle">Títulos em aberto considerando o saldo não recebido.</p><div class="metric" style="font-size:24px;margin:8px 0">${money(outstanding)}</div><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:8px 0"><span class="muted">Títulos em aberto</span><b>${openReceivables.length}</b></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:8px 0"><span class="muted">Saldo vencido</span><b class="stocklow">${money(overdue)}</b></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:8px 0"><span class="muted">Clientes ativos</span><b>${customersResult.count||0}</b></div>${btn('Abrir financeiro',"go('financeiro')",'light')}`:'<p class="dashboard-subtitle">Os indicadores financeiros são exibidos somente para perfis com permissão de acesso ao Financeiro.</p><div class="dashboard-empty">Acesso restrito ao seu perfil.</div>'}</section>
+ </div>
+ <section class="dashboard-panel dashboard-latest"><div class="dashboard-section-head"><h3>Pedidos recentes do período</h3>${btn('Ver pedidos',"go('pedidos')",'light')}</div><p class="dashboard-subtitle">Últimos registros do mês selecionado.</p>${recentRows?`<div class="tablewrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody>${recentRows}</tbody></table></div>`:'<div class="dashboard-empty">Não há pedidos neste mês.</div>'}</section>
+ <div class="dashboard-panel" style="margin-top:14px"><h3>Atalhos</h3><div class="dashboard-shortcuts" style="margin-top:10px">${btn('＋ Novo pedido',"openForm('pedidos')")}${hasSales()?btn('＋ Novo orçamento',"openForm('orcamentos')",'light'):''}${hasSales()?btn('＋ Cliente',"openForm('clientes')",'light'):''}${hasStock()?btn('＋ Produto',"openForm('produtos')",'light'):''}</div></div>`;
+}
+window.refreshDashboard=async()=>{const month=$('dashboard_month')?.value||localDateStr(new Date()).slice(0,7);const v=$('view');try{await renderDashboard(v,month)}catch(e){v.innerHTML='<div class="panel"><b>Não foi possível atualizar o Dashboard.</b><p class="error"></p></div>';v.querySelector('.error').textContent=e.message||'Erro ao consultar indicadores.'}};
+
+
+
+function merchRosterNormalize(value){
+ return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+}
+function merchRosterWeekday(value){
+ const v=merchRosterNormalize(value).replace(/\s+/g,' ');
+ const map={
+  'SEGUNDA':'segunda-feira','SEGUNDA FEIRA':'segunda-feira','SEGUNDA-FEIRA':'segunda-feira',
+  'TERCA':'terça-feira','TERCA FEIRA':'terça-feira','TERCA-FEIRA':'terça-feira',
+  'QUARTA':'quarta-feira','QUARTA FEIRA':'quarta-feira','QUARTA-FEIRA':'quarta-feira',
+  'QUINTA':'quinta-feira','QUINTA FEIRA':'quinta-feira','QUINTA-FEIRA':'quinta-feira',
+  'SEXTA':'sexta-feira','SEXTA FEIRA':'sexta-feira','SEXTA-FEIRA':'sexta-feira',
+  'SABADO':'sábado','DOMINGO':'domingo'
+ };
+ return map[v]||null;
+}
+window.downloadMerchRosterTemplate=()=>{
+ const book=XLSX.utils.book_new();
+ const sheet=XLSX.utils.aoa_to_sheet([['Promotor','Dia da Semana','Loja']]);
+ sheet['!cols']=[{wch:28},{wch:22},{wch:40}];
+ XLSX.utils.book_append_sheet(book,sheet,'Roteiro por Promotor');
+ XLSX.writeFile(book,'Modelo_Roteiro_por_Promotor.xlsx');
+};
+window.previewMerchRosterImport=async(event)=>{
+ const input=event?.target,file=input?.files?.[0];
+ window.merchRosterImportState=null;
+ const host=$('merch-roster-preview');if(!host)return;
+ host.innerHTML='';
+ if(!file)return;
+ try{
+  const buffer=await file.arrayBuffer();
+  const book=XLSX.read(buffer,{type:'array',cellDates:false});
+  const sheetName='Roteiro por Promotor';
+  const ws=book.Sheets[sheetName];
+  if(!ws)throw new Error('A planilha precisa conter uma aba chamada exatamente “Roteiro por Promotor”. As demais abas não serão utilizadas.');
+  const grid=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+  if(!grid.length)throw new Error('A aba “Roteiro por Promotor” está vazia.');
+  const header=grid[0].map(merchRosterNormalize);
+  const colPromoter=header.findIndex(x=>x==='PROMOTOR');
+  const colDay=header.findIndex(x=>x==='DIA DA SEMANA'||x==='DIA SEMANA');
+  const colStore=header.findIndex(x=>x==='LOJA');
+  if([colPromoter,colDay,colStore].some(x=>x<0))throw new Error('Não encontrei as três colunas obrigatórias: Promotor, Dia da Semana e Loja.');
+  const stores=new Map(),promoters=new Map(),assignments=[],seen=new Set();
+  let excludedLeandro=0,blankStore=0,blankRows=0,duplicates=0;
+  const errors=[];
+  for(let i=1;i<grid.length;i++){
+   const row=grid[i]||[];
+   const rawPromoter=String(row[colPromoter]??'').trim();
+   const rawDay=String(row[colDay]??'').trim();
+   const rawStore=String(row[colStore]??'').trim();
+   if(!rawPromoter&&!rawDay&&!rawStore){blankRows++;continue}
+   const promoterKey=merchRosterNormalize(rawPromoter);
+   if(promoterKey==='LEANDRO'){excludedLeandro++;continue}
+   if(!rawStore){blankStore++;continue}
+   if(!promoterKey||!rawDay){errors.push('Linha '+(i+1)+': falta o promotor ou o dia da semana.');continue}
+   const weekday=merchRosterWeekday(rawDay);
+   if(!weekday){errors.push('Linha '+(i+1)+': dia da semana não reconhecido (“'+rawDay+'”).');continue}
+   const storeKey=merchRosterNormalize(rawStore);
+   if(!storeKey){blankStore++;continue}
+   if(!promoters.has(promoterKey))promoters.set(promoterKey,{name:rawPromoter,normalized_name:promoterKey});
+   if(!stores.has(storeKey))stores.set(storeKey,{key:storeKey,name:rawStore.replace(/\s+/g,' ').trim()});
+   const signature=storeKey+'|'+promoterKey+'|'+weekday;
+   if(seen.has(signature)){duplicates++;continue}
+   seen.add(signature);
+   assignments.push({store_key:storeKey,promoter_normalized_name:promoterKey,weekday});
+  }
+  if(errors.length)throw new Error('Revise as linhas inválidas antes de importar:\\n'+errors.slice(0,12).join('\\n')+(errors.length>12?'\\n… e mais '+(errors.length-12)+' erro(s).':''));
+  if(!assignments.length)throw new Error('Não encontrei nenhum vínculo válido na aba de roteiro.');
+  const payload={stores:[...stores.values()],promoters:[...promoters.values()],assignments};
+  window.merchRosterImportState={payload,fileName:file.name,stats:{stores:stores.size,promoters:promoters.size,assignments:assignments.length,excludedLeandro,blankStore,blankRows,duplicates}};
+  const s=window.merchRosterImportState.stats;
+  host.innerHTML=`<div class="importsuccess"><b>Planilha analisada: ${esc(file.name)}</b><div class="cards" style="margin:12px 0 0"><div class="card"><div class="metric-label">Lojas únicas</div><div class="metric">${s.stores}</div></div><div class="card"><div class="metric-label">Promotores</div><div class="metric">${s.promoters}</div></div><div class="card"><div class="metric-label">Vínculos por dia</div><div class="metric">${s.assignments}</div></div><div class="card"><div class="metric-label">Leandro retirado</div><div class="metric">${s.excludedLeandro}</div></div></div></div>
+  <p class="note">Linhas sem loja ignoradas: ${s.blankStore}. Linhas totalmente vazias: ${s.blankRows}. Vínculos repetidos consolidados: ${s.duplicates}. Somente a aba “Roteiro por Promotor” foi lida.</p>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Conferir amostra dos vínculos</summary><div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Loja</th><th>Promotor</th><th>Dia</th></tr></thead><tbody>${assignments.slice(0,15).map(a=>`<tr><td>${esc(stores.get(a.store_key)?.name||a.store_key)}</td><td>${esc(promoters.get(a.promoter_normalized_name)?.name||a.promoter_normalized_name)}</td><td>${esc(a.weekday)}</td></tr>`).join('')}</tbody></table></div>${assignments.length>15?'<p class="note">Mostrando os primeiros 15 vínculos. O total completo será importado.</p>':''}</details>
+  <div class="actions"><button class="btn light" onclick="clearMerchRosterImport()">Limpar arquivo</button><button class="btn green" onclick="importMerchRoster()">Importar lojas e vincular promotores</button></div>`;
+ }catch(e){
+  host.innerHTML='<div class="importalerts">'+esc(e.message||'Não foi possível ler a planilha.')+'</div>';
+  window.merchRosterImportState=null;
+ }
+};
+window.clearMerchRosterImport=()=>{
+ window.merchRosterImportState=null;
+ const input=$('merch-roster-file');if(input)input.value='';
+ const host=$('merch-roster-preview');if(host)host.innerHTML='';
+};
+window.importMerchRoster=async()=>{
+ if(!canManageMerch())return alert('Somente a gerência Merchan pode importar roteiros.');
+ const state=window.merchRosterImportState;if(!state?.payload)return alert('Selecione e confira uma planilha antes de importar.');
+ const host=$('merch-roster-preview');const button=host?.querySelector('button.btn.green');
+ if(button)button.disabled=true;
+ try{
+  if(!confirm('Importar '+state.stats.stores+' lojas, '+state.stats.promoters+' promotores e '+state.stats.assignments+' vínculos? O roteiro anterior desta origem será sincronizado.')){if(button)button.disabled=false;return;}
+  if(host)host.insertAdjacentHTML('beforeend','<p class="note" id="merch-roster-loading">Importando base e vínculos...</p>');
+  const {data,error}=await supabase.rpc('pca_import_merch_roster',{p_payload:state.payload});
+  if(error)throw error;
+  const summary=data||{};
+  window.merchRosterImportState=null;
+  alert('Importação concluída.\\nLojas: '+(summary.stores_processed??state.stats.stores)+'\\nPromotores: '+(summary.promoters_processed??state.stats.promoters)+'\\nVínculos: '+(summary.assignments_processed??state.stats.assignments));
+  await render();
+ }catch(e){
+  if(host){const load=$('merch-roster-loading');if(load)load.remove();host.insertAdjacentHTML('beforeend','<div class="importalerts">'+esc(e.message||'Falha na importação.')+'</div>');}
+  if(button)button.disabled=false;
+ }
+};
+function canManageMerch(){return profile?.role==='administrador'||moduleAccess?.merch_role==='gerencia'}
+function merchStatusLabel(s){return ({rascunho:'Rascunho',aguardando_aprovacao:'Pendente antigo',aprovada:'Registrada',registrada:'Registrada',rejeitada:'Rejeitada'})[s]||s||'—'}
+function merchStatusClass(s){return (s==='aprovada'||s==='registrada')?'approved':s==='rejeitada'?'rejected':s==='aguardando_aprovacao'?'pending':''}
+function merchPhotoMetaFromVisit(v,kind){
+ const prefix=kind==='before'?'before_photo':'after_photo';
+ const lat=v?.[prefix+'_latitude'],lon=v?.[prefix+'_longitude'],accuracy=v?.[prefix+'_accuracy'],captured=v?.[prefix+'_captured_at'];
+ if(lat===null||lat===undefined||lon===null||lon===undefined||!captured)return null;
+ return {latitude:Number(lat),longitude:Number(lon),accuracy:Number(accuracy||0),captured_at:captured};
+}
+function merchPhotoMetaHtml(meta){
+ if(!meta||!Number.isFinite(meta.latitude)||!Number.isFinite(meta.longitude)||!meta.captured_at)
+  return '<div class="merch-photo-meta">GPS e data/hora não registrados para esta foto. Em visitas antigas, essa informação não estava disponível; para novas fotos, use a câmera por esta tela.</div>';
+ const lat=meta.latitude.toFixed(6),lon=meta.longitude.toFixed(6),accuracy=Math.max(0,Number(meta.accuracy)||0);
+ const when=new Date(meta.captured_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'medium'});
+ const map='https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon);
+ return '<div class="merch-photo-meta"><b>Localização GPS:</b> '+lat+', '+lon+'<br><b>Precisão estimada:</b> '+Math.round(accuracy)+' m<br><b>Data e hora:</b> '+esc(when)+'<br><a href="'+map+'" target="_blank" rel="noopener noreferrer">Abrir localização no mapa</a></div>';
+}
+window.captureMerchPhotoLocation=async(kind)=>{
+ const state=window.currentMerchVisitEditor,input=$('mv_'+kind),box=$('mv_'+kind+'_meta');
+ if(!state||!input?.files?.[0])return;
+ state.photoMeta=state.photoMeta||{};state.photoMeta[kind]=null;
+ const capturedAt=new Date().toISOString();
+ if(box)box.innerHTML='<div class="merch-photo-meta">Foto selecionada. Obtendo localização GPS...</div>';
+ try{
+  if(!navigator.geolocation)throw new Error('Este navegador não disponibiliza localização GPS.');
+  const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
+  const meta={latitude:Number(position.coords.latitude),longitude:Number(position.coords.longitude),accuracy:Number(position.coords.accuracy),captured_at:capturedAt};
+  if(!Number.isFinite(meta.latitude)||!Number.isFinite(meta.longitude)||!Number.isFinite(meta.accuracy))throw new Error('O aparelho não retornou uma posição válida.');
+  state.photoMeta[kind]=meta;
+  if(box)box.innerHTML=merchPhotoMetaHtml(meta);
+ }catch(e){
+  const message=e?.code===1?'Permita o acesso à localização no navegador e nos Ajustes do aparelho.':e?.code===2?'Localização indisponível. Ative os serviços de localização e tente novamente.':e?.code===3?'Tempo esgotado ao buscar o GPS. Tente selecionar a foto novamente.':(e?.message||'Não foi possível obter o GPS.');
+  if(box)box.innerHTML='<div class="merch-photo-meta"><span class="error">'+esc(message)+'</span></div>';
+ }
+};
+function merchDateTimeLocal(value){const d=value?new Date(value):new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+async function merchSignedUrl(path){if(!path)return null;const {data,error}=await supabase.storage.from('pca-merch-evidence').createSignedUrl(path,1800);if(error)throw error;return data.signedUrl}
+window.saveModulePermissions=async(userId)=>{if(!isAdmin())return alert('Somente o Administrador PCA pode alterar perfis e acessos.');const row=document.querySelector('[data-access-user="'+userId+'"]');if(!row)return;const payload={action:'set_access',id:userId,profile_role:row.querySelector('[data-access="profile_role"]').value,access_sales:row.querySelector('[data-access="access_sales"]').checked,access_merch:row.querySelector('[data-access="access_merch"]').checked,merch_role:row.querySelector('[data-access="merch_role"]').value};const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:payload});if(error)return alert(error.message);if(data?.error)return alert(data.error);alert('Perfil e permissões atualizados. O usuário verá as alterações no próximo acesso.');if(userId===session.user.id){const {data:p}=await supabase.from('profiles').select('*').eq('id',userId).single();const {data:a}=await supabase.from('user_module_access').select('*').eq('user_id',userId).single();profile=p;moduleAccess=a;showModulePicker()}};
+
+function attendanceWorked(checkIn,checkOut){if(!checkIn)return '—';const elapsed=Math.max(0,((checkOut?new Date(checkOut):new Date())-new Date(checkIn))/60000),h=Math.floor(elapsed/60),m=Math.floor(elapsed%60);return h+'h '+String(m).padStart(2,'0')+'min'}
+
+async function renderMerchAttendance(container){
+ const today=localDateStr(new Date()),past30=localDateStr(new Date(Date.now()-29*86400000));
+ const [{data:todayRows,error:te},{data:history,error:he},{data:stores,error:se},route]=await Promise.all([
+  supabase.from('merch_attendance').select('id,promoter_id,work_date,store_id,check_in_at,check_out_at,notes,profiles!merch_attendance_promoter_id_fkey(full_name,email),merch_stores(store_name)').eq('work_date',today).order('check_in_at'),
+  supabase.from('merch_attendance').select('id,promoter_id,work_date,store_id,check_in_at,check_out_at,notes,profiles!merch_attendance_promoter_id_fkey(full_name,email),merch_stores(store_name)').gte('work_date',past30).order('work_date',{ascending:false}).limit(150),
+  supabase.from('merch_stores').select('id,store_name').eq('active',true).order('store_name'),
+  loadMerchTodayRoute()
+ ]);
+ if(te)throw te;if(he)throw he;if(se)throw se;
+ const own=(todayRows||[]).find(x=>x.promoter_id===session.user.id),myAssignments=route.assignments||[];
+ const completed=myAssignments.filter(a=>route.visits.some(v=>v.promoter_id===session.user.id&&v.store_id===a.store_id&&['registrada','aprovada'].includes(v.status))).length;
+ const pending=Math.max(0,myAssignments.length-completed),routeCanClose=route.manager||(!!route.linked&&pending===0);
+ const row=(x,withDate)=>'<tr>'+(withDate?'<td>'+dateFmt(x.work_date)+'</td>':'')+'<td>'+esc(x.profiles?.full_name||x.profiles?.email||'Promotor')+'</td><td>'+esc(x.merch_stores?.store_name||'—')+'</td><td>'+new Date(x.check_in_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</td><td>'+(x.check_out_at?new Date(x.check_out_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'<span class="merch-status pending">Em expediente</span>')+'</td><td><b>'+attendanceWorked(x.check_in_at,x.check_out_at)+'</b></td></tr>';
+ let ownPresence='';
+ if(own){
+  ownPresence='<div class="cards"><div class="card"><div class="metric-label">Entrada registrada</div><div class="metric">'+new Date(own.check_in_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div><div class="metric-note">'+dateFmt(own.work_date)+'</div></div><div class="card"><div class="metric-label">Tempo trabalhado</div><div class="metric">'+attendanceWorked(own.check_in_at,own.check_out_at)+'</div><div class="metric-note">'+(own.check_out_at?'Dia concluído':'Expediente em andamento')+'</div></div></div>';
+  if(own.check_out_at)ownPresence+='<span class="merch-status approved">Dia finalizado</span>';
+  else{
+   ownPresence+='<p class="note">'+(route.manager?'Gerência pode finalizar o próprio expediente.':(route.linked?(pending?'Faltam '+pending+' loja(s) do roteiro. Conclua as visitas para liberar o encerramento.':'Todas as lojas previstas foram visitadas. Você já pode concluir seu dia.'):'Seu usuário ainda não está vinculado ao roteiro. A conclusão ficará bloqueada até a gerência fazer a associação.'))+'</p>';
+   ownPresence+='<div class="actions"><button class="btn green" '+(routeCanClose?'':'disabled')+' onclick="endMerchDay(\''+own.id+'\')">Concluir meu dia</button></div>';
+  }
+ }else{
+  ownPresence='<div class="formgrid"><div class="field"><label>Loja de referência inicial (opcional)</label><select id="attendance_store"><option value="">Selecione, se aplicável</option>'+(stores||[]).map(s=>'<option value="'+s.id+'">'+esc(s.store_name)+'</option>').join('')+'</select></div><div class="field"><label>Observações (opcional)</label><input id="attendance_notes" placeholder="Ex.: início da rota de visitas"></div></div><div class="actions"><button class="btn green" onclick="startMerchDay()">Registrar presença / iniciar expediente</button></div>';
+ }
+ container.innerHTML=heading('Presença diária','Registre sua entrada e conclua o dia somente depois das visitas previstas no roteiro.')+
+ merchDailyRouteMarkup(route)+
+ '<div class="panel"><h3>Minha presença de hoje</h3><p class="note">O encerramento do expediente é liberado após a conclusão de todas as lojas previstas para o seu dia.</p>'+ownPresence+'<div id="attendance_msg" class="note"></div></div>'+
+ (canManageMerch()?'<div class="panel" style="margin-top:14px"><h3>Presenças da equipe hoje</h3><p class="note">'+(todayRows||[]).length+' registro(s) de presença nesta data.</p><div class="tablewrap"><table><thead><tr><th>Promotor</th><th>Loja</th><th>Entrada</th><th>Saída</th><th>Tempo</th></tr></thead><tbody>'+(todayRows||[]).map(x=>row(x,false)).join('')+'</tbody></table></div></div>':'')+
+ '<div class="panel" style="margin-top:14px"><h3>'+(canManageMerch()?'Espelho de presença da equipe':'Meu histórico de presença')+'</h3><p class="note">Últimos 30 dias.</p><div class="tablewrap"><table><thead><tr><th>Data</th><th>Promotor</th><th>Loja</th><th>Entrada</th><th>Saída</th><th>Tempo</th></tr></thead><tbody>'+(history||[]).map(x=>row(x,true)).join('')+'</tbody></table></div></div>';
+ wireMerchDailyRouteButtons(container);
+}
+window.startMerchDay=async()=>{const storeId=$('attendance_store')?.value||null,notes=$('attendance_notes')?.value.trim()||null,msg=$('attendance_msg');if(msg)msg.textContent='Registrando presença...';const {error}=await supabase.rpc('pca_start_merch_day',{p_work_date:localDateStr(new Date()),p_store_id:storeId,p_notes:notes});if(error){if(msg)msg.textContent=error.message;return}await render();alert('Presença registrada. Bom trabalho!')};
+window.endMerchDay=async(id)=>{if(!confirm('Finalizar seu expediente de hoje?'))return;const {error}=await supabase.rpc('pca_end_merch_day',{p_attendance_id:id});if(error)return alert(error.message);await render();alert('Expediente finalizado. Sua presença foi registrada.')};
+
+
+async function loadMerchTodayRoute(){
+ const d=new Date(),date=localDateStr(d),weekday=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getDay()];
+ const start=new Date(d.getFullYear(),d.getMonth(),d.getDate()).toISOString(),end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).toISOString();
+ const [pr,ar,vr]=await Promise.all([
+  supabase.from('merch_promoters').select('id,name,linked_profile_id').eq('active',true),
+  supabase.from('merch_store_assignments').select('id,store_id,promoter_id,weekday,merch_stores(store_name,store_code),merch_promoters(name,linked_profile_id)').eq('active',true).eq('weekday',weekday),
+  supabase.from('merch_visits').select('id,store_id,promoter_id,visited_at,status').gte('visited_at',start).lt('visited_at',end)
+ ]);
+ if(pr.error)throw pr.error;if(ar.error)throw ar.error;if(vr.error)throw vr.error;
+ const manager=canManageMerch(),promoters=pr.data||[],all=ar.data||[],visits=vr.data||[];
+ const linked=promoters.find(p=>p.linked_profile_id===session.user.id)||null;
+ return {date,weekday,manager,promoters,linked,assignments:manager?all:all.filter(a=>a.promoter_id===linked?.id),visits};
+}
+function merchDailyRouteMarkup(route){
+ const manager=route.manager,assignments=route.assignments||[],visits=route.visits||[];
+ let body='';
+ if(!manager&&!route.linked)body='<div class="importalerts">Seu usuário ainda não está vinculado a um promotor do roteiro. A gerência precisa associar seu acesso ao seu nome na tela <b>Merchan → Lojas</b>.</div>';
+ else if(!assignments.length)body='<div class="empty">Não há lojas programadas para '+esc(route.weekday)+' no seu roteiro.</div>';
+ else{
+  const rows=assignments.map(a=>{
+   const profileId=a.merch_promoters?.linked_profile_id;
+   const visit=profileId?visits.find(v=>v.store_id===a.store_id&&v.promoter_id===profileId&&['registrada','aprovada'].includes(v.status)):null;
+   const draft=profileId?visits.find(v=>v.store_id===a.store_id&&v.promoter_id===profileId&&v.status==='rascunho'):null;
+   const status=visit?'<span class="merch-status approved">Visita concluída</span>':(!profileId?'<span class="merch-status pending">Conta não vinculada</span>':(draft?'<span class="merch-status pending">Visita em rascunho</span>':'<span class="merch-status pending">Pendente</span>'));
+   const action=manager?'':(visit?'<button class="btn light" data-route-view="'+visit.id+'">Ver registro</button>':'<button class="btn '+(draft?'light':'green')+'" data-route-store="'+a.store_id+'" data-route-draft="'+(draft?.id||'')+'">'+(draft?'Continuar visita':'Registrar visita')+'</button>');
+   return (manager?'<td>'+esc(a.merch_promoters?.name||'—')+'</td>':'')+'<td><b>'+esc(a.merch_stores?.store_name||'Loja')+'</b><small class="note" style="display:block">'+esc(a.merch_stores?.store_code||'')+'</small></td><td>'+status+'</td>'+(manager?'':'<td>'+action+'</td>');
+  }).join('');
+  const done=assignments.filter(a=>{const p=a.merch_promoters?.linked_profile_id;return p&&visits.some(v=>v.store_id===a.store_id&&v.promoter_id===p&&['registrada','aprovada'].includes(v.status))}).length;
+  body='<p class="note">'+(manager?'Acompanhamento das lojas previstas para a equipe hoje. ':'Você precisa registrar a visita em todas as lojas previstas antes de concluir seu dia. ')+done+' de '+assignments.length+' loja(s) concluída(s).</p><div class="tablewrap"><table><thead><tr>'+(manager?'<th>Promotor</th>':'')+'<th>Loja prevista</th><th>Status</th>'+(manager?'':'<th>Ação</th>')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+ }
+ return '<div class="panel" style="margin:14px 0"><h3>'+(manager?'Roteiro da equipe hoje':'Minhas lojas de hoje')+' • '+dateFmt(route.date)+'</h3><p class="note">Dia do roteiro: '+esc(route.weekday)+'</p>'+body+'</div>';
+}
+function wireMerchDailyRouteButtons(container){
+ container.querySelectorAll('[data-route-store]').forEach(b=>b.addEventListener('click',()=>window.openMerchVisitEditor(b.dataset.routeDraft||null,b.dataset.routeStore)));
+ container.querySelectorAll('[data-route-view]').forEach(b=>b.addEventListener('click',()=>window.viewMerchVisit(b.dataset.routeView)));
+}
+async function renderMerchPromoterAccountLinks(container){
+ if(!canManageMerch())return;
+ const [pr,ur,ar]=await Promise.all([
+  supabase.from('merch_promoters').select('id,name,linked_profile_id').eq('active',true).order('name'),
+  supabase.from('profiles').select('id,full_name,email,active').eq('active',true).order('full_name'),
+  supabase.from('user_module_access').select('user_id,merch_role').eq('access_merch',true).eq('merch_role','promotor')
+ ]);
+ if(pr.error)throw pr.error;if(ur.error)throw ur.error;if(ar.error)throw ar.error;
+ const eligible=new Set((ar.data||[]).map(x=>x.user_id)),users=(ur.data||[]).filter(u=>eligible.has(u.id));
+ const rows=(pr.data||[]).map(p=>{
+  const linked=users.find(u=>u.id===p.linked_profile_id);
+  const options='<option value="">Não vinculado</option>'+users.map(u=>'<option value="'+u.id+'" '+(u.id===p.linked_profile_id?'selected':'')+'>'+esc(u.full_name||u.email)+' • '+esc(u.email||'')+'</option>').join('')+(!linked&&p.linked_profile_id?'<option value="'+p.linked_profile_id+'" selected disabled>Vínculo anterior (perfil não elegível)</option>':'');
+  return '<tr><td><b>'+esc(p.name)+'</b></td><td><select id="merch_promoter_link_'+p.id+'" style="min-width:220px;padding:9px;border:1px solid #d6e0ea;border-radius:8px">'+options+'</select></td><td><button class="btn light" data-link-promoter="'+p.id+'">Salvar vínculo</button></td></tr>';
+ }).join('');
+ const panel=document.createElement('div');panel.className='panel';panel.style.marginTop='14px';
+ panel.innerHTML='<h3>Vincular promotores aos usuários do sistema</h3><p class="note">Crie primeiro cada conta em <b>ERP / Vendas → Acessos</b>, liberando o módulo Merchan com perfil <b>Promotor</b>. Depois selecione a conta correspondente ao nome do roteiro. Esse vínculo libera a agenda individual e a conferência das visitas do dia.</p>'+(users.length?'':'<div class="importalerts">Ainda não existem contas ativas com acesso Merchan no perfil Promotor. Os 10 nomes do Excel estão cadastrados como roteiro, mas ainda não possuem login individual.</div>')+'<div class="tablewrap"><table><thead><tr><th>Promotor do roteiro</th><th>Conta de acesso</th><th>Ação</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ container.appendChild(panel);
+ panel.querySelectorAll('[data-link-promoter]').forEach(b=>b.addEventListener('click',()=>window.linkMerchPromoterAccount(b.dataset.linkPromoter)));
+}
+window.linkMerchPromoterAccount=async(promoterId)=>{
+ if(!canManageMerch())return alert('Somente a gerência Merchan pode vincular contas.');
+ const profileId=$('merch_promoter_link_'+promoterId)?.value||null;
+ const {error}=await supabase.from('merch_promoters').update({linked_profile_id:profileId,updated_at:new Date().toISOString()}).eq('id',promoterId);
+ if(error)return alert(error.message);
+ alert(profileId?'Conta vinculada ao promotor.':'Vínculo removido.');
+ await render();
+};
+
+async function renderMerchDashboard(container){
+ const [{data:visits,error:ve},{count:storeCount,error:se},route]=await Promise.all([
+  supabase.from('merch_visits').select('id,status,visited_at,store_id,merch_stores(store_name)').order('visited_at',{ascending:false}).limit(500),
+  supabase.from('merch_stores').select('id',{count:'exact',head:true}).eq('active',true),
+  loadMerchTodayRoute()
+ ]);
+ if(ve)throw ve;if(se)throw se;
+ const rows=visits||[],today=route.date,month=today.slice(0,7);
+ const monthVisits=rows.filter(x=>String(x.visited_at||'').slice(0,7)===month);
+ const registered=monthVisits.filter(x=>['registrada','aprovada'].includes(x.status)).length,drafts=monthVisits.filter(x=>x.status==='rascunho').length;
+ container.innerHTML=heading('Merchan','Acompanhe visitas registradas, execução em loja, evidências fotográficas e estoque por unidade.','<span class="merch-status">'+(canManageMerch()?'Visão da gerência':'Área do promotor')+'</span>')+
+ '<div class="cards">'+metric('Visitas no mês',monthVisits.length,'Registros do período')+metric('Visitas registradas',registered,'Estoque atualizado automaticamente')+metric('Rascunhos',drafts,'Registros ainda não concluídos')+metric('Lojas cadastradas',storeCount||0,'Unidades ativas')+'</div>'+
+ merchDailyRouteMarkup(route)+
+ '<div class="panel" style="margin-top:14px"><h3>Começar uma visita</h3><p class="note">Registre as fotos de antes e depois com GPS, data e hora e conte os produtos disponíveis (gôndola + depósito). A visita precisa corresponder a uma loja do roteiro do dia. Ao registrar, o estoque total da loja é atualizado imediatamente, sem aprovação.</p><div class="right" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn green" onclick="openMerchVisitEditor()">＋ Registrar visita</button><button class="btn light" onclick="go(&quot;merch_visits&quot;)">Ver visitas</button><button class="btn light" onclick="go(&quot;merch_stock&quot;)">Consultar estoque das lojas</button></div></div>';
+ wireMerchDailyRouteButtons(container);
+}
+
+function updateMerchAccountFormVisibility(){
+ const sales=!!$('mp_access_sales')?.checked,merch=!!$('mp_access_merch')?.checked;
+ const merchRole=$('mp_merch_role')?.value||'promotor';
+ $('mp_sales_role_wrap')?.classList.toggle('hidden',!sales);
+ $('mp_merch_role_wrap')?.classList.toggle('hidden',!merch);
+ $('mp_roster_wrap')?.classList.toggle('hidden',!merch||merchRole!=='promotor');
+}
+async function renderMerchPromoters(container){
+ if(!canManageMerch())throw new Error('Somente a gerência Merchan ou o Administrador PCA pode cadastrar promotores.');
+ const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'list_promoters'}});
+ if(error)throw error;if(data?.error)throw new Error(data.error);
+ const users=data?.users||[],roster=data?.roster||[],admin=isAdmin();
+ const routeOptions='<option value="">Criar novo nome no roteiro usando o nome completo</option>'+
+  roster.filter(r=>r.active&&!r.linked_profile_id).map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('');
+ const roleOptions='<option value="vendedor">Vendedor</option><option value="gerente">Gerente</option><option value="supervisor">Supervisor</option><option value="financeiro">Financeiro</option><option value="estoque">Estoque</option><option value="administrador">Administrador</option>';
+ const userRows=users.map(u=>{
+  const access=u.access||{},modules=[];
+  if(access.access_merch)modules.push('Merchan');
+  if(access.access_sales)modules.push('Vendas');
+  const profileLabel=access.access_merch?(access.merch_role==='gerencia'?'Gerência Merchan':'Promotor'):'—';
+  const salesLabel=access.access_sales?({administrador:'Administrador',gerente:'Gerente',supervisor:'Supervisor',vendedor:'Vendedor',financeiro:'Financeiro',estoque:'Estoque'}[u.role]||u.role):'—';
+  return '<tr><td><b>'+esc(u.full_name||'—')+'</b><small class="note" style="display:block">'+esc(u.email||'')+'</small></td><td>'+esc(modules.join(' + ')||'Sem módulo liberado')+'</td><td>'+esc(profileLabel)+'</td><td>'+esc(salesLabel)+'</td><td>'+esc(u.roster_name||'Sem vínculo no roteiro')+'</td><td>'+(u.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Bloqueado</span>')+'</td></tr>';
+ }).join('');
+ const eligiblePromoters=users.filter(u=>u.active&&u.access?.access_merch&&u.access?.merch_role==='promotor');
+ const routeRows=roster.map(r=>{
+  const linked=users.find(u=>u.id===r.linked_profile_id);
+  const accountCell=r.linked_profile_id
+   ?'<span class="merch-status approved">'+esc(linked?.full_name||'Conta vinculada')+'</span>'
+   :'<select id="mp_roster_user_'+r.id+'" style="min-width:190px;padding:8px;border:1px solid #d6e0ea;border-radius:8px"><option value="">Selecione um promotor</option>'+eligiblePromoters.map(u=>'<option value="'+u.id+'">'+esc(u.full_name||u.email)+'</option>').join('')+'</select>';
+  const action=r.linked_profile_id?'—':'<button class="btn light" data-link-roster="'+r.id+'">Vincular conta</button>';
+  return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+accountCell+'</td><td>'+esc(r.source||'manual')+'</td><td>'+(r.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Inativo</span>')+'</td><td>'+action+'</td></tr>';
+ }).join('');
+ const moduleSelector=admin
+  ?'<div class="field" style="grid-column:1/-1"><label>Módulos que o usuário poderá acessar *</label><div class="right" style="justify-content:flex-start;gap:18px;flex-wrap:wrap"><label><input id="mp_access_merch" type="checkbox" checked> Merchan</label><label><input id="mp_access_sales" type="checkbox"> Vendas</label></div><small class="note">É possível liberar um ou os dois módulos. O perfil define as funções disponíveis dentro de cada módulo.</small></div>'
+  :'<input id="mp_access_merch" type="checkbox" checked disabled hidden><input id="mp_access_sales" type="checkbox" disabled hidden><div class="importalerts" style="grid-column:1/-1">Este cadastro será criado com acesso exclusivo ao <b>Merchan</b> e perfil <b>Promotor</b>. Somente o Administrador PCA pode liberar o módulo Vendas.</div>';
+ const salesRoleField=admin
+  ?'<div class="field hidden" id="mp_sales_role_wrap"><label>Perfil no módulo Vendas</label><select id="mp_sales_role">'+roleOptions+'</select></div>'
+  :'';
+ const merchRoleField=admin
+  ?'<div class="field" id="mp_merch_role_wrap"><label>Perfil no módulo Merchan</label><select id="mp_merch_role"><option value="promotor">Promotor</option><option value="gerencia">Gerência Merchan</option></select></div>'
+  :'<div class="field" id="mp_merch_role_wrap"><label>Perfil no módulo Merchan</label><select id="mp_merch_role" disabled><option value="promotor" selected>Promotor</option></select></div>';
+ const rosterField='<div class="field" id="mp_roster_wrap"><label>Associar ao nome do roteiro</label><select id="mp_roster_id">'+routeOptions+'</select><small class="note">Selecione um nome que já veio da planilha de roteiro. Se não selecionar, será criado um novo nome com o nome completo informado.</small></div>';
+ const form='<div class="panel" style="margin:14px 0"><h3>Novo cadastro de promotor / usuário</h3><p class="note">Crie o login e classifique o perfil e os módulos liberados. O promotor ficará associado ao nome do roteiro selecionado e verá as lojas vinculadas a ele.</p><form id="merch-account-form" onsubmit="event.preventDefault();createMerchAccount()"><div class="formgrid"><div class="field"><label>Nome completo *</label><input id="mp_full_name" required maxlength="120" placeholder="Nome do colaborador"></div><div class="field"><label>E-mail de acesso *</label><input id="mp_email" type="email" required maxlength="180" placeholder="nome@empresa.com"></div><div class="field"><label>Telefone</label><input id="mp_phone" type="tel" maxlength="30" placeholder="(00) 00000-0000"></div><div class="field"><label>Senha inicial *</label><input id="mp_password" type="password" required minlength="10" autocomplete="new-password" placeholder="Mínimo de 10 caracteres"></div>'+moduleSelector+salesRoleField+merchRoleField+rosterField+'</div><div id="mp_msg" class="note" style="margin-top:8px"></div><div class="actions"><button type="submit" class="btn green" id="mp_create_btn">Cadastrar e liberar acesso</button></div></form></div>';
+ container.innerHTML=heading('Cadastro de promotores','Cadastre os usuários, escolha o perfil de cada módulo e defina se terão acesso ao Merchan, Vendas ou aos dois.')+
+  '<div class="cards">'+metric('Contas listadas',users.length,'Usuários conforme a permissão de consulta')+metric('Com acesso ao Merchan',users.filter(u=>u.access?.access_merch).length,'Promotores e gerência')+metric('Com acesso a Vendas',users.filter(u=>u.access?.access_sales).length,'Perfis do ERP')+metric('Nomes no roteiro',roster.length,'Inclui nomes importados e manuais')+'</div>'+
+  form+
+  '<div class="panel" style="margin-top:14px"><h3>Usuários e permissões</h3><p class="note">Confira os módulos e perfis liberados para cada conta. A alteração de permissões de Vendas permanece exclusiva do Administrador PCA.</p><div class="tablewrap"><table><thead><tr><th>Usuário</th><th>Módulos liberados</th><th>Perfil Merchan</th><th>Perfil Vendas</th><th>Nome no roteiro</th><th>Status</th></tr></thead><tbody>'+userRows+'</tbody></table></div></div>'+
+  '<div class="panel" style="margin-top:14px"><h3>Nomes cadastrados no roteiro</h3><p class="note">Nomes importados pela aba Roteiro por Promotor e nomes cadastrados manualmente. Um nome vinculado a uma conta libera a agenda individual do colaborador.</p><div class="tablewrap"><table><thead><tr><th>Nome do roteiro</th><th>Conta vinculada</th><th>Origem</th><th>Status</th><th>Ação</th></tr></thead><tbody>'+routeRows+'</tbody></table></div></div>';
+ $('mp_access_sales')?.addEventListener('change',updateMerchAccountFormVisibility);
+ $('mp_access_merch')?.addEventListener('change',updateMerchAccountFormVisibility);
+ $('mp_merch_role')?.addEventListener('change',updateMerchAccountFormVisibility);
+ updateMerchAccountFormVisibility();
+ container.querySelectorAll('[data-link-roster]').forEach(b=>b.addEventListener('click',()=>window.linkMerchRosterUser(b.dataset.linkRoster)));
+}
+window.linkMerchRosterUser=async(rosterId)=>{
+ if(!canManageMerch())return alert('Acesso restrito à gerência Merchan.');
+ const profileId=$('mp_roster_user_'+rosterId)?.value||'';
+ if(!profileId)return alert('Selecione uma conta com acesso Merchan e perfil Promotor.');
+ if(!confirm('Vincular esta conta ao nome selecionado do roteiro?'))return;
+ const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'link_roster',roster_promoter_id:rosterId,profile_id:profileId}});
+ if(error)return alert(error.message);if(data?.error)return alert(data.error);
+ alert('Conta vinculada ao roteiro. A agenda individual já poderá usar as lojas importadas.');
+ await render();
+};
+window.createMerchAccount=async()=>{
+ if(!canManageMerch())return alert('Acesso restrito à gerência Merchan.');
+ const message=$('mp_msg'),button=$('mp_create_btn'),admin=isAdmin();
+ const full_name=$('mp_full_name')?.value.trim()||'',email=$('mp_email')?.value.trim().toLowerCase()||'',phone=$('mp_phone')?.value.trim()||'',password=$('mp_password')?.value||'';
+ const access_merch=admin?!!$('mp_access_merch')?.checked:true,access_sales=admin?!!$('mp_access_sales')?.checked:false;
+ const merch_role=admin?($('mp_merch_role')?.value||'promotor'):'promotor';
+ const profile_role=access_sales?($('mp_sales_role')?.value||'vendedor'):'vendedor';
+ const roster_promoter_id=access_merch&&merch_role==='promotor'?($('mp_roster_id')?.value||null):null;
+ if(!full_name||!email||!password)return message.textContent='Preencha nome, e-mail e senha inicial.';
+ if(password.length<10)return message.textContent='A senha inicial precisa ter pelo menos 10 caracteres.';
+ if(!access_merch&&!access_sales)return message.textContent='Libere pelo menos um módulo para este usuário.';
+ if(button)button.disabled=true;
+ message.className='note';message.textContent='Criando usuário e configurando permissões...';
+ try{
+  const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{
+   action:'create_member',full_name,email,phone,password,
+   access_merch,access_sales,merch_role,profile_role,roster_promoter_id
+  }});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  message.className='success';
+  message.textContent='Usuário cadastrado. Acesso: '+(data.access_merch?'Merchan':'')+(data.access_merch&&data.access_sales?' + ':'')+(data.access_sales?'Vendas':'')+'. O nome do roteiro foi vinculado quando aplicável.';
+  $('merch-account-form')?.reset();
+  updateMerchAccountFormVisibility();
+  await render();
+ }catch(e){
+  message.className='error';
+  message.textContent=e.message||'Não foi possível cadastrar o usuário.';
+ }finally{
+  const current=$('mp_create_btn');if(current)current.disabled=false;
+ }
+};
+async function renderMerchStores(container){
+ const [{data:stores,error:se},{data:assignments,error:ae}]=await Promise.all([
+  supabase.from('merch_stores').select('id,store_code,store_name,retailer,city,state,active').order('store_name'),
+  supabase.from('merch_store_assignments').select('weekday,merch_stores(store_name,store_code),merch_promoters(name)').eq('active',true).order('weekday')
+ ]);
+ if(se)throw se;if(ae)throw ae;
+ const rows=(stores||[]).map(s=>`<tr><td>${esc(s.store_code||'—')}</td><td><b>${esc(s.store_name)}</b></td><td>${esc(s.retailer||'—')}</td><td>${esc([s.city,s.state].filter(Boolean).join('/'))}</td><td>${s.active?'<span class="merch-status approved">Ativa</span>':'<span class="merch-status">Inativa</span>'}</td></tr>`).join('');
+ const weekdayOrder=new Map(['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'].map((d,i)=>[d,i]));const orderedAssignments=[...(assignments||[])].sort((a,b)=>(weekdayOrder.get(a.weekday)??99)-(weekdayOrder.get(b.weekday)??99)||String(a.merch_stores?.store_name||'').localeCompare(String(b.merch_stores?.store_name||''),'pt-BR'));const assignmentRows=orderedAssignments.map(a=>`<tr><td><b>${esc(a.merch_stores?.store_name||'—')}</b><small class="note" style="display:block">${esc(a.merch_stores?.store_code||'')}</small></td><td>${esc(a.merch_promoters?.name||'—')}</td><td>${esc(a.weekday)}</td></tr>`).join('');
+ const importPanel=canManageMerch()?`<div class="panel" style="margin:14px 0"><div class="right" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin-bottom:6px">Importar lojas e roteiro por Excel</h3><p class="note">Envie um arquivo Excel com a aba <b>Roteiro por Promotor</b> e as colunas Promotor, Dia da Semana e Loja. O sistema ignora as demais abas e retira automaticamente as linhas do Leandro.</p></div><button class="btn light" onclick="downloadMerchRosterTemplate()">Baixar modelo Excel</button></div><div class="field"><label>Selecionar planilha (.xlsx ou .xls)</label><input id="merch-roster-file" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="previewMerchRosterImport(event)"></div><div id="merch-roster-preview"></div></div>`:'';
+ const createPanel=canManageMerch()?`<div class="panel hidden" id="merch-store-form"><h3>Cadastro manual de loja</h3><div class="formgrid"><div class="field"><label>Código da loja</label><input id="ms_code" placeholder="Ex.: 001"></div><div class="field"><label>Nome da loja *</label><input id="ms_name" required placeholder="Nome da unidade"></div><div class="field"><label>Rede / bandeira</label><input id="ms_retailer"></div><div class="field"><label>CNPJ</label><input id="ms_cnpj"></div><div class="field"><label>Telefone</label><input id="ms_phone"></div><div class="field"><label>Contato</label><input id="ms_contact"></div><div class="field"><label>Cidade</label><input id="ms_city"></div><div class="field"><label>UF</label><input id="ms_state" maxlength="2"></div><div class="field" style="grid-column:1/-1"><label>Endereço</label><input id="ms_address"></div></div><div id="ms_msg" class="error"></div><div class="actions"><button class="btn light" onclick="document.getElementById('merch-store-form').classList.add('hidden')">Cancelar</button><button class="btn" onclick="createMerchStore()">Salvar loja</button></div></div>`:'';
+ container.innerHTML=heading('Lojas','Cadastre ou importe lojas e consulte o roteiro de promotores vinculado a cada unidade.',canManageMerch()?btn('＋ Nova loja',"document.getElementById('merch-store-form').classList.toggle('hidden')"):'<span class="merch-status">Consulta</span>')+
+ `<div class="cards">${metric('Lojas cadastradas',(stores||[]).filter(s=>s.active).length,'Unidades ativas')}${metric('Promotores vinculados',new Set((assignments||[]).map(a=>a.merch_promoters?.name).filter(Boolean)).size,'Nomes da base de roteiro')}${metric('Vínculos por dia',(assignments||[]).length,'Escala de atendimento')}</div>
+ ${importPanel}${createPanel}
+ <div class="panel" style="margin-top:14px"><h3>Lojas cadastradas</h3><div class="tablewrap"><table><thead><tr><th>Código</th><th>Loja</th><th>Rede</th><th>Cidade</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhuma loja cadastrada.</td></tr>'}</tbody></table></div></div>
+ <div class="panel" style="margin-top:14px"><h3>Promotores vinculados às lojas</h3><p class="note">Cada linha representa um atendimento previsto no roteiro, por promotor, loja e dia da semana.</p><div class="tablewrap"><table><thead><tr><th>Loja</th><th>Promotor</th><th>Dia da semana</th></tr></thead><tbody>${assignmentRows||'<tr><td colspan="3">Nenhum vínculo cadastrado.</td></tr>'}</tbody></table></div></div>`;
+
+}
+window.createMerchStore=async()=>{
+ if(!canManageMerch())return alert('Somente a gerência Merchan pode cadastrar lojas.');
+ const name=$('ms_name')?.value.trim();if(!name)return $('ms_msg').textContent='Informe o nome da loja.';
+ const payload={store_code:$('ms_code').value.trim()||null,store_name:name,retailer:$('ms_retailer').value.trim()||null,cnpj:$('ms_cnpj').value.trim()||null,phone:$('ms_phone').value.trim()||null,contact_name:$('ms_contact').value.trim()||null,city:$('ms_city').value.trim()||null,state:$('ms_state').value.trim().toUpperCase()||null,address:$('ms_address').value.trim()||null,created_by:session.user.id};
+ const {error}=await supabase.from('merch_stores').insert(payload);if(error)return $('ms_msg').textContent=error.message;
+ await render();
+};
+async function renderMerchVisits(container){
+ const {data,error}=await supabase.from('merch_visits').select('id,store_id,promoter_id,visited_at,status,notes,review_notes,merch_stores(store_name,store_code),profiles!merch_visits_promoter_id_fkey(full_name,email)').order('visited_at',{ascending:false}).limit(500);
+ if(error)throw error;
+ const rows=(data||[]).map(v=>`<tr><td>${dateFmt(String(v.visited_at||'').slice(0,10))}</td><td><b>${esc(v.merch_stores?.store_name||'—')}</b><small class="note" style="display:block">${esc(v.merch_stores?.store_code||'')}</small></td><td>${esc(v.profiles?.full_name||v.profiles?.email||'Promotor')}</td><td><span class="merch-status ${merchStatusClass(v.status)}">${merchStatusLabel(v.status)}</span></td><td><div class="docactions"><button class="btn light" onclick="viewMerchVisit('${v.id}')">Abrir</button>${v.promoter_id===session.user.id&&['rascunho','rejeitada'].includes(v.status)?`<button class="btn" onclick="openMerchVisitEditor('${v.id}')">Editar</button>`:''}</div></td></tr>`).join('');
+ container.innerHTML=heading('Visitas de merchandising','Histórico das visitas registradas diretamente pelos promotores, com fotos, GPS e estoque por loja.',btn('＋ Registrar visita',"openMerchVisitEditor()"))+`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Loja</th><th>Promotor</th><th>Status</th><th>Ações</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhuma visita registrada.</td></tr>'}</tbody></table></div>`;
+}
+async function renderMerchStock(container,chosenStore=''){
+ const [{data:stores,error:se},{data:stock,error:ste}]=await Promise.all([
+  supabase.from('merch_stores').select('id,store_name,store_code').eq('active',true).order('store_name'),
+  chosenStore?supabase.from('merch_store_stock').select('quantity,updated_at,products(name,sku,unit),merch_visits(visited_at)').eq('store_id',chosenStore).order('updated_at',{ascending:false}):Promise.resolve({data:[],error:null})
+ ]);
+ if(se)throw se;if(ste)throw ste;
+ const opts=(stores||[]).map(s=>`<option value="${s.id}" ${s.id===chosenStore?'selected':''}>${esc(s.store_name)} ${s.store_code?'• '+esc(s.store_code):''}</option>`).join('');
+ const rows=(stock||[]).map(x=>`<tr><td>${esc(x.products?.sku||'—')}</td><td>${esc(x.products?.name||'—')}</td><td><b>${Number(x.quantity).toLocaleString('pt-BR')}</b></td><td>${dateFmt(String(x.merch_visits?.visited_at||x.updated_at||'').slice(0,10))}</td></tr>`).join('');
+ container.innerHTML=heading('Estoque por loja','Estoque total de produtos em cada loja, atualizado automaticamente quando o promotor registra a visita.')+`<div class="panel"><div class="merch-toolbar"><select id="merch_stock_store" onchange="refreshMerchStock()"><option value="">Selecione uma loja</option>${opts}</select><span class="note">A contagem considera gôndola + depósito.</span></div>${chosenStore?`<div class="cards">${metric('Itens controlados',(stock||[]).length,'Produtos com contagem registrada')}${metric('Total de unidades',(stock||[]).reduce((s,x)=>s+Number(x.quantity||0),0).toLocaleString('pt-BR'),'Soma das quantidades registradas')}</div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produto</th><th>Estoque total</th><th>Última visita registrada</th></tr></thead><tbody>${rows||'<tr><td colspan="4">Ainda não há contagem registrada para esta loja.</td></tr>'}</tbody></table></div>`:'<div class="empty">Selecione uma loja para consultar o estoque.</div>'}</div>`;
+}
+window.refreshMerchStock=async()=>{try{await renderMerchStock($('view'),$('merch_stock_store')?.value||'')}catch(e){alert(e.message||'Não foi possível atualizar o estoque da loja.')}};
+window.closeMerchModal=()=>{$('merchmodalback').style.display='none'};
+window.closeMerchView=()=>{$('merchviewback').style.display='none'};
+window.openMerchVisitEditor=async(id=null,scheduledStoreId=null)=>{
+ if(activeModule!=='merch'||!moduleAccess?.access_merch)return alert('Acesso ao Merchan não liberado.');
+ try{
+  const [{data:stores,error:se},{data:products,error:pe}]=await Promise.all([
+   supabase.from('merch_stores').select('id,store_name,store_code').eq('active',true).order('store_name'),
+   supabase.from('products').select('id,sku,name,unit').eq('active',true).order('name')
+  ]);
+  if(se)throw se;if(pe)throw pe;
+  if(!stores?.length)throw new Error('Nenhuma loja ativa cadastrada. Solicite à gerência o cadastro das lojas.');
+  if(!products?.length)throw new Error('Nenhum produto ativo cadastrado para contagem.');
+  let visit=null,items=[];
+  if(id){
+   const {data,error}=await supabase.from('merch_visits').select('*').eq('id',id).single();if(error)throw error;
+   visit=data;
+   if(visit.promoter_id!==session.user.id||!['rascunho','rejeitada'].includes(visit.status))throw new Error('Somente visitas próprias ainda não registradas podem ser editadas.');
+   const {data:lines,error:le}=await supabase.from('merch_visit_items').select('product_id,quantity').eq('visit_id',id);if(le)throw le;items=lines||[];
+  }
+  const itemMap=new Map(items.map(x=>[x.product_id,Number(x.quantity)]));
+  const beforeUrl=visit?.before_photo_path?await merchSignedUrl(visit.before_photo_path):null;
+  const afterUrl=visit?.after_photo_path?await merchSignedUrl(visit.after_photo_path):null;
+  const photoMeta={before:merchPhotoMetaFromVisit(visit,'before'),after:merchPhotoMetaFromVisit(visit,'after')};
+  $('merchmodtitle').textContent=id?'Editar visita de loja':'Registrar visita de loja';
+  $('merchmodalbody').innerHTML=`<form id="merchvisitform" onsubmit="event.preventDefault()">
+   <div class="formgrid">
+    <div class="field"><label>Loja *</label><select id="mv_store" required>${stores.map(s=>`<option value="${s.id}" ${s.id===(visit?.store_id||scheduledStoreId)?'selected':''}>${esc(s.store_name)} ${s.store_code?'• '+esc(s.store_code):''}</option>`).join('')}</select></div>
+    <div class="field"><label>Data e hora da visita *</label><input id="mv_date" type="datetime-local" value="${merchDateTimeLocal(visit?.visited_at)}" required></div>
+   </div>
+   <div class="panel" style="padding:12px;margin:10px 0"><b>Registro fotográfico obrigatório</b><p class="note">Use a câmera do aparelho nesta tela. Ao selecionar cada foto, o sistema solicita a localização do dispositivo e grava as coordenadas, a precisão estimada e a data/hora associadas à foto. Permita o acesso à localização quando o navegador solicitar.</p>
+    <div class="merch-photo-grid">
+     <div class="merch-photo-box"><label>Foto de ANTES *</label><input id="mv_before" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="captureMerchPhotoLocation('before')">${beforeUrl?`<img src="${beforeUrl}" alt="Foto antes já anexada">`:'<small class="note">Ainda não anexada</small>'}<div id="mv_before_meta">${merchPhotoMetaHtml(photoMeta.before)}</div></div>
+     <div class="merch-photo-box"><label>Foto de DEPOIS *</label><input id="mv_after" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="captureMerchPhotoLocation('after')">${afterUrl?`<img src="${afterUrl}" alt="Foto depois já anexada">`:'<small class="note">Ainda não anexada</small>'}<div id="mv_after_meta">${merchPhotoMetaHtml(photoMeta.after)}</div></div>
+    </div>
+   </div>
+   <div class="panel" style="padding:12px;margin:10px 0"><b>Estoque total por produto</b><p class="note">Informe o total disponível na loja, somando gôndola e depósito. Preencha todos os produtos ativos, inclusive com zero quando não houver saldo. Ao registrar a visita, o estoque desta loja será atualizado imediatamente.</p>
+    <div class="merch-stock-grid">${products.map(p=>`<div class="merch-stock-row"><label>${esc(p.name)}</label><small>${esc(p.sku||'Sem SKU')} • unidade: ${esc(p.unit||'unidade')}</small><input type="number" id="mv_qty_${p.id}" min="0" step="0.001" inputmode="decimal" placeholder="Quantidade total" value="${itemMap.has(p.id)?itemMap.get(p.id):''}" required></div>`).join('')}</div>
+   </div>
+   <div class="field"><label>Observações da visita</label><textarea id="mv_notes" rows="3" placeholder="Ex.: abastecimento, organização, ruptura, preço, material de ponto de venda...">${esc(visit?.notes||'')}</textarea></div>
+   <div id="mv_msg" class="error"></div>
+   <div class="actions"><button type="button" class="btn light" onclick="closeMerchModal()">Cancelar</button><button id="mv_register_btn" type="button" class="btn green" onclick="saveMerchVisit()">Registrar visita</button></div>
+  </form>`;
+  window.currentMerchVisitEditor={id,visit,stores,products,photoMeta};
+  $('merchmodalback').style.display='flex';
+ }catch(e){alert(e.message||'Não foi possível abrir o formulário da visita.')}
+};
+async function uploadMerchPhoto(file,userId,visitId,kind){
+ if(!file)return null;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Use foto JPG, PNG ou WebP.');
+ if(file.size>8*1024*1024)throw new Error('Cada foto pode ter no máximo 8 MB.');
+ const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+ const path=userId+'/'+visitId+'/'+kind+'-'+Date.now()+'.'+ext;
+ const {error}=await supabase.storage.from('pca-merch-evidence').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});
+ if(error)throw error;
+ return path;
+}
+window.saveMerchVisit=async()=>{
+ const state=window.currentMerchVisitEditor;if(!state)return;
+ const msg=$('mv_msg'),button=$('mv_register_btn');msg.textContent='';
+ if(button)button.disabled=true;
+ try{
+  const storeId=$('mv_store').value,dateValue=$('mv_date').value;
+  if(!storeId||!dateValue)throw new Error('Selecione a loja e informe a data da visita.');
+  const stockItems=state.products.map(p=>{
+   const raw=$('mv_qty_'+p.id).value;
+   if(raw==='')throw new Error('Informe o estoque de todos os produtos, inclusive saldo zero.');
+   const quantity=Number(raw);
+   if(!Number.isFinite(quantity)||quantity<0)throw new Error('Revise as quantidades informadas.');
+   return {product_id:p.id,product_name:p.name,quantity};
+  });
+  const beforeFile=$('mv_before').files?.[0]||null,afterFile=$('mv_after').files?.[0]||null;
+  const beforeMeta=state.photoMeta?.before,afterMeta=state.photoMeta?.after;
+  if(!beforeFile&&!state.visit?.before_photo_path)throw new Error('Anexe a foto de antes usando a câmera.');
+  if(!afterFile&&!state.visit?.after_photo_path)throw new Error('Anexe a foto de depois usando a câmera.');
+  if(!beforeMeta)throw new Error('A foto de antes está sem GPS. Selecione novamente a foto e permita a localização.');
+  if(!afterMeta)throw new Error('A foto de depois está sem GPS. Selecione novamente a foto e permita a localização.');
+  let visitId=state.id;
+  if(!visitId){
+   visitId=crypto.randomUUID();
+   const {error}=await supabase.from('merch_visits').insert({id:visitId,store_id:storeId,promoter_id:session.user.id,visited_at:new Date(dateValue).toISOString(),status:'rascunho',notes:$('mv_notes').value.trim()||null});
+   if(error)throw error;
+  }else{
+   const {error}=await supabase.from('merch_visits').update({store_id:storeId,visited_at:new Date(dateValue).toISOString(),notes:$('mv_notes').value.trim()||null,updated_at:new Date().toISOString()}).eq('id',visitId);
+   if(error)throw error;
+  }
+  msg.textContent='Salvando fotos e localização...';
+  const beforePath=await uploadMerchPhoto(beforeFile,session.user.id,visitId,'antes');
+  const afterPath=await uploadMerchPhoto(afterFile,session.user.id,visitId,'depois');
+  const patch={
+   before_photo_latitude:beforeMeta.latitude,before_photo_longitude:beforeMeta.longitude,before_photo_accuracy:beforeMeta.accuracy,before_photo_captured_at:beforeMeta.captured_at,
+   after_photo_latitude:afterMeta.latitude,after_photo_longitude:afterMeta.longitude,after_photo_accuracy:afterMeta.accuracy,after_photo_captured_at:afterMeta.captured_at,
+   updated_at:new Date().toISOString()
+  };
+  if(beforePath)patch.before_photo_path=beforePath;
+  if(afterPath)patch.after_photo_path=afterPath;
+  const {error:photoError}=await supabase.from('merch_visits').update(patch).eq('id',visitId);if(photoError)throw photoError;
+  msg.textContent='Salvando estoque por produto...';
+  const {error:deleteError}=await supabase.from('merch_visit_items').delete().eq('visit_id',visitId);if(deleteError)throw deleteError;
+  const {error:itemError}=await supabase.from('merch_visit_items').insert(stockItems.map(x=>({...x,visit_id:visitId})));if(itemError)throw itemError;
+  msg.textContent='Registrando visita e atualizando o estoque da loja...';
+  const {error}=await supabase.rpc('pca_submit_merch_visit',{p_visit_id:visitId});if(error)throw error;
+  closeMerchModal();
+  alert('Visita registrada com sucesso. O estoque da loja foi atualizado imediatamente.');
+  await render();
+ }catch(e){msg.textContent=e.message||'Não foi possível registrar a visita.'}
+ finally{if(button)button.disabled=false}
+};
+window.viewMerchVisit=async(id)=>{
+ try{
+  const [{data:v,error:ve},{data:items,error:ie}]=await Promise.all([
+   supabase.from('merch_visits').select('*,merch_stores(store_name,store_code),profiles!merch_visits_promoter_id_fkey(full_name,email)').eq('id',id).single(),
+   supabase.from('merch_visit_items').select('product_name,quantity,products(sku,unit)').eq('visit_id',id).order('product_name')
+  ]);
+  if(ve)throw ve;if(ie)throw ie;
+  const beforeUrl=await merchSignedUrl(v.before_photo_path),afterUrl=await merchSignedUrl(v.after_photo_path);
+  const beforeMeta=merchPhotoMetaFromVisit(v,'before'),afterMeta=merchPhotoMetaFromVisit(v,'after');
+  const itemRows=(items||[]).map(x=>`<tr><td>${esc(x.products?.sku||'—')}</td><td>${esc(x.product_name)}</td><td><b>${Number(x.quantity).toLocaleString('pt-BR')}</b></td></tr>`).join('');
+  $('merchviewtitle').textContent='Visita • '+(v.merch_stores?.store_name||'Loja');
+  $('merchviewbody').innerHTML=`<div class="docmeta"><div><small>Loja</small><b>${esc(v.merch_stores?.store_name||'—')}</b></div><div><small>Promotor</small><b>${esc(v.profiles?.full_name||v.profiles?.email||'—')}</b></div><div><small>Data da visita</small><b>${new Date(v.visited_at).toLocaleString('pt-BR')}</b></div><div><small>Status</small><b><span class="merch-status ${merchStatusClass(v.status)}">${merchStatusLabel(v.status)}</span></b></div></div>
+   <div class="merch-review-photos"><figure>${beforeUrl?`<img src="${beforeUrl}" alt="Antes da visita">`:'<div class="empty">Foto antes não disponível.</div>'}<figcaption>FOTO DE ANTES</figcaption>${merchPhotoMetaHtml(beforeMeta)}</figure><figure>${afterUrl?`<img src="${afterUrl}" alt="Depois da visita">`:'<div class="empty">Foto depois não disponível.</div>'}<figcaption>FOTO DE DEPOIS</figcaption>${merchPhotoMetaHtml(afterMeta)}</figure></div>
+   <h3>Estoque contado na visita</h3><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produto</th><th>Quantidade total</th></tr></thead><tbody>${itemRows||'<tr><td colspan="3">Sem itens de estoque.</td></tr>'}</tbody></table></div>
+   ${v.notes?`<p><b>Observações:</b> ${esc(v.notes)}</p>`:''}${v.review_notes?`<p class="importalerts"><b>Observação anterior:</b> ${esc(v.review_notes)}</p>`:''}`;
+  $('merchviewback').style.display='flex';
+ }catch(e){alert(e.message||'Não foi possível abrir esta visita.')}
+};
+
+
+async function renderMerchReports(c){
+ if(!canManageMerch())throw Error('Acesso restrito à gerência');
+ const dateManaus=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x));
+ const today=dateManaus(Date.now()),f=window.mrFilter||[today.slice(0,7)+'-01',today],who=window.mrWho||'';
+ c.innerHTML=heading('Relatórios de jornada','Conferência de diárias • R$ 60,00 • pagamento externo')+
+ '<div class="panel"><div class="formgrid"><div class="field"><label>De</label><input type="date" id="mr_from" value="'+esc(f[0])+'"></div><div class="field"><label>Até</label><input type="date" id="mr_to" value="'+esc(f[1])+'"></div><div class="field"><label>Promotor</label><select id="mr_who"><option value="">Todos</option></select></div></div><button class="btn green" id="mr_search">Consultar</button><div id="mr_result">Carregando...</div></div>';
+ $('mr_search').onclick=()=>{window.mrFilter=[$('mr_from').value,$('mr_to').value];window.mrWho=$('mr_who').value;render()};
+ const out=$('mr_result');window.mrRows=[];try{
+ const [from,to]=f;if(!from||!to||from>to||to>today||(new Date(to)-new Date(from))/86400000>92)throw Error('Selecione um período válido de até 93 dias, sem datas futuras.');
+ const end=new Date(to+'T04:00:00Z');end.setUTCDate(end.getUTCDate()+1);
+ async function all(make){let rows=[];for(let i=0;;i+=500){const {data,error}=await make().range(i,i+499);if(error)throw error;rows.push(...data);if(data.length<500)return rows}}
+ const [a,p,s,v,e]=await Promise.all([
+ all(()=>supabase.from('merch_attendance').select('id,promoter_id,work_date,check_in_at,check_out_at,planned_store_ids,profiles!merch_attendance_promoter_id_fkey(full_name,email)').gte('work_date',from).lte('work_date',to).order('id')),
+ all(()=>supabase.from('merch_promoters').select('id,name,linked_profile_id,active').order('id')),
+ all(()=>supabase.from('merch_store_assignments').select('id,promoter_id,store_id,weekday,merch_stores!inner(active)').eq('active',true).eq('merch_stores.active',true).order('id')),
+ all(()=>supabase.from('merch_visits').select('id,promoter_id,store_id,visited_at,status').gte('visited_at',from+'T04:00:00Z').lt('visited_at',end.toISOString()).in('status',['registrada','aprovada']).order('id')),
+ all(()=>supabase.from('merch_daily_exceptions').select('*,profiles!merch_daily_exceptions_approved_by_fkey(full_name)').order('attendance_id'))]);
+ const days=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'],time=x=>x?new Date(x).toLocaleTimeString('pt-BR',{timeZone:'America/Manaus',hour:'2-digit',minute:'2-digit'}):'—',rows=[];
+ const seen=new Set(),exceptionMap=new Map(e.map(x=>[x.attendance_id,x]));
+ const completedMap=new Map();for(const x of v){const k=x.promoter_id+'|'+dateManaus(x.visited_at);if(!completedMap.has(k))completedMap.set(k,new Set());completedMap.get(k).add(x.store_id)}
+ const add=(pr,date,at,plannedCurrent)=>{
+ if(at&&seen.has(at.id))return;if(at)seen.add(at.id);
+ const snapshot=Array.isArray(at?.planned_store_ids),planned=snapshot?at.planned_store_ids:plannedCurrent;
+ const done=planned.filter(id=>completedMap.get((at?.promoter_id||pr.linked_profile_id)+'|'+date)?.has(id)).length,ex=exceptionMap.get(at?.id),closed=!!(at?.check_in_at&&at?.check_out_at);
+ const eligible=closed&&(!!ex||(snapshot&&planned.length>0&&done===planned.length));
+ const status=eligible?(ex?'Validada pelo gestor':'Elegível'):closed?(snapshot?'Pendente de validação':'Histórico a conferir'):at?'Jornada aberta':'Não iniciada';
+ rows.push({name:pr.name,date,start:time(at?.check_in_at),end:time(at?.check_out_at),duration:closed?attendanceWorked(at.check_in_at,at.check_out_at):'—',planned:planned.length,done,route:!planned.length?'Sem roteiro':done===planned.length?'Concluído':'Pendente',source:snapshot?'Roteiro da jornada':'Roteiro atual (referência)',status,value:eligible?Number(ex?.daily_rate||60):0,reason:ex?.reason||'',manager:ex?.profiles?.full_name||'',approval:ex?.approved_at?new Date(ex.approved_at).toLocaleString('pt-BR',{timeZone:'America/Manaus'}):'',id:at&&!eligible?at.id:null,open:!!at&&!closed});
+ };
+ for(let d=new Date(from+'T12:00:00Z');d<=new Date(to+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1)){
+ const date=d.toISOString().slice(0,10);
+ for(const pr of p){const planned=[...new Set(s.filter(x=>x.promoter_id===pr.id&&x.weekday===days[d.getUTCDay()]).map(x=>x.store_id))],at=a.find(x=>x.promoter_id===pr.linked_profile_id&&x.work_date===date);if(!at&&(!planned.length||!pr.active))continue;add(pr,date,at,planned)}
+ }
+ // Preserve records of previously linked promoters even after changes to the roster.
+ for(const at of a){if(seen.has(at.id)||!Array.isArray(at.planned_store_ids)||!at.planned_store_ids.length)continue;add({name:at.profiles?.full_name||at.profiles?.email||'Promotor',linked_profile_id:at.promoter_id},at.work_date,at,[])}
+ const names=[...new Set(rows.map(r=>r.name))].sort((x,y)=>x.localeCompare(y,'pt-BR'));$('mr_who').innerHTML='<option value="">Todos</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');$('mr_who').value=who;
+ const filtered=rows.filter(r=>!who||r.name===who).sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')||x.date.localeCompare(y.date));window.mrRows=filtered;
+ const summary=new Map();for(const r of filtered){if(!summary.has(r.name))summary.set(r.name,{name:r.name,days:0,total:0});const t=summary.get(r.name);if(r.value>0)t.days++;t.total+=r.value}window.mrSummary=[...summary.values()];
+ const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ out.innerHTML='<p class="note">Horário de Manaus. Dias sem roteiro histórico preservado exigem conferência do gestor; visitas previstas nessas linhas são referência do roteiro atual. Não há lançamento financeiro.</p>'+
+ '<div class="cards">'+metric('Diárias elegíveis',filtered.filter(r=>r.value>0).length,'Uma por promotor e data')+metric('Total elegível',money(filtered.reduce((n,r)=>n+r.value,0)),'Pagamento externo')+metric('Jornadas a conferir',filtered.filter(r=>r.id).length,'Abertas ou pendentes')+'</div>'+
+ '<div class="actions mr-no-print"><button class="btn light" onclick="exportMerchReport()">Exportar Excel</button><button class="btn light" onclick="printMerchReport()">Imprimir / PDF</button></div>'+
+ '<div id="mr_print"><h3>Resumo por promotor</h3><div class="tablewrap"><table><thead><tr><th>Promotor</th><th>Diárias</th><th>Total</th></tr></thead><tbody>'+window.mrSummary.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+t.days+'</td><td>'+money(t.total)+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<h3>Detalhamento • '+esc(from)+' a '+esc(to)+'</h3><div class="tablewrap"><table><thead><tr><th>Promotor</th><th>Data</th><th>Início</th><th>Fim</th><th>Tempo</th><th>Visitas</th><th>Roteiro</th><th>Situação</th><th>Diária</th><th>Validação</th></tr></thead><tbody>'+filtered.map((r,i)=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.date)+'</td><td>'+r.start+'</td><td>'+r.end+'</td><td>'+r.duration+'</td><td>'+r.done+'/'+r.planned+'</td><td>'+esc(r.route)+'<small class="note" style="display:block">'+esc(r.source)+'</small></td><td>'+esc(r.status)+'</td><td>'+money(r.value)+'</td><td>'+esc([r.reason,r.manager,r.approval].filter(Boolean).join(' • '))+(r.id?'<button class="btn light mr-no-print" onclick="approveMerchReport('+i+')">'+(r.open?'Encerrar e validar':'Validar')+'</button>':'')+'</td></tr>').join('')+'</tbody></table></div><h3>Total: '+money(filtered.reduce((n,r)=>n+r.value,0))+'</h3></div>';
+ }catch(e){out.textContent=e.message}
+}
+window.approveMerchReport=async i=>{const r=window.mrRows?.[i];if(!r?.id)return;let checkout=null;if(r.open){const t=prompt('Informe o horário REAL de encerramento em Manaus (HH:MM), em '+r.date+':');if(!t)return;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))return alert('Horário inválido');checkout=r.date+'T'+t+':00-04:00'}const reason=prompt('Motivo da validação excepcional:');if(!reason||reason.trim().length<5)return alert('Informe o motivo (mínimo de 5 caracteres).');if(!confirm('Confirmar diária de R$ 60,00 para '+r.name+' em '+r.date+'?'))return;const {error}=await supabase.rpc('pca_validate_merch_day',{p_id:r.id,p_reason:reason,p_checkout:checkout});if(error)return alert(error.message);await render()};
+window.exportMerchReport=()=>{const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.json_to_sheet((window.mrSummary||[]).map(t=>({Promotor:t.name,Diárias:t.days,Total:t.total}))),'Resumo');XLSX.utils.book_append_sheet(b,XLSX.utils.json_to_sheet((window.mrRows||[]).map(r=>({Promotor:r.name,Data:r.date,Início:r.start,Fim:r.end,Tempo:r.duration,Previstas:r.planned,Concluídas:r.done,Roteiro:r.route,Origem:r.source,Situação:r.status,Diária:r.value,Motivo:r.reason,Gestor:r.manager,Aprovação:r.approval}))),'Detalhamento');XLSX.writeFile(b,'PCA-diarias.xlsx')};
+window.printMerchReport=()=>{const content=$('mr_print');if(!content)return;const w=window.open('','_blank');if(!w)return alert('Permita janelas pop-up para imprimir.');w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>PCA ERP - Diárias</title><style>body{font:12px Arial;color:#203247}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;text-align:left;padding:5px}th{background:#eee}.mr-no-print{display:none}@page{size:landscape;margin:12mm}</style></head><body><h2>PCA ERP • Relatório de diárias</h2>'+content.innerHTML+'</body></html>');w.document.close();w.focus();w.print()};
+
+async function render(){if(!profile?.active)return;const v=$('view');v.innerHTML='<div class="loading">Carregando dados...</div>';
+if(page==='merch_reports'){if(activeModule!=='merch'||!canManageMerch())throw Error('Acesso restrito');await renderMerchReports(v);return}
+if(page==='merch_dashboard'){if(activeModule!=='merch')throw new Error('Entre no sistema Merchan para acessar esta tela.');await renderMerchDashboard(v);return}
+if(page==='merch_stores'){if(activeModule!=='merch')throw new Error('Entre no sistema Merchan para acessar esta tela.');await renderMerchStores(v);return}
+if(page==='merch_visits'){if(activeModule!=='merch')throw new Error('Entre no sistema Merchan para acessar esta tela.');await renderMerchVisits(v);return}
+if(page==='merch_attendance'){if(activeModule!=='merch')throw new Error('Entre no sistema Merchan para acessar esta tela.');await renderMerchAttendance(v);return}
+if(page==='merch_stock'){if(activeModule!=='merch')throw new Error('Entre no sistema Merchan para acessar esta tela.');await renderMerchStock(v);return}
+if(page==='merch_promoters'){if(activeModule!=='merch')throw new Error('Entre no sistema Merchan para acessar esta tela.');if(!canManageMerch())throw new Error('Somente a gerência Merchan pode cadastrar usuários.');await renderMerchPromoters(v);return}
+if(page==='dashboard'){await renderDashboard(v);return}
+if(page==='clientes'){const {data,error}=await supabase.from('customers').select('*').order('name');if(error)throw error;const act=btn('＋ Novo cliente',"openForm('clientes')")+(hasSales()?' '+btn('⇧ Importar Excel',"go('importacao')",'light'):'');v.innerHTML=heading('Clientes','Cadastro com CNPJ, contato e endereço.',act)+table('clientes',data||[],'name,cnpj,phone,city');return}
+if(page==='produtos'){const {data,error}=await supabase.from('products').select('*').order('name');if(error)throw error;const act=(hasStock()?btn('＋ Novo produto',"openForm('produtos')")+' '+btn('↕ Movimentar estoque',"openForm('movimento')",'light'):'')+(['administrador','gerente','supervisor'].includes(profile?.role)?' '+btn('⇧ Importar Excel',"go('importacao')",'light'):'');v.innerHTML=heading('Produtos e estoque','Preços, unidades, saldos e níveis mínimos.',act)+table('produtos',data||[],'name,sku,price,stock_quantity,unit');return}
+if(page==='pedidos'){const {data,error}=await supabase.from('orders').select('*,customers(name),seller:profiles!orders_seller_id_fkey(full_name,email)').order('created_at',{ascending:false});if(error)throw error;v.innerHTML=heading('Pedidos','Pedidos vinculados a clientes e vendedores. A confirmação cria o contas a receber; a baixa de estoque ocorre no registro da NF.',btn('＋ Novo pedido',"openForm('pedidos')"))+table('pedidos',data||[],'order_number,customers.name,seller.full_name,created_at,total,status');return}
+if(page==='notas_fiscais'){if(!canInvoice())throw new Error('Seu perfil não possui permissão para registrar notas fiscais.');const [{data:invoices,error:ie},{data:orders,error:oe}]=await Promise.all([supabase.from('sales_invoices').select('*,orders(order_number,customers(name))').order('issued_at',{ascending:false}),supabase.from('orders').select('id,order_number,total,status,created_at,stock_deducted_at,customers(name)').in('status',['confirmado','concluido']).order('created_at',{ascending:false})]);if(ie)throw ie;if(oe)throw oe;const issuedIds=new Set((invoices||[]).map(x=>x.order_id));const pending=(orders||[]).filter(x=>!issuedIds.has(x.id));const pendRows=pending.map(o=>`<tr><td>#${o.order_number}</td><td>${esc(o.customers?.name||'—')}</td><td>${money(o.total)}</td><td><span class="pill pending">Aguardando NF</span></td><td>${o.stock_deducted_at?'<span class="pill">Estoque já baixado</span>':'<span class="pill pending">Baixa na NF</span>'}</td><td><button class="btn" onclick="openInvoiceForOrder('${o.id}')">Registrar NF emitida</button></td></tr>`).join('');v.innerHTML=heading('Faturamento / Notas fiscais','Registre a NF já emitida no sistema fiscal da empresa. O PCA ERP registra os dados e dá baixa no estoque uma única vez.',`<span class="pill">Baixa vinculada à NF</span>`)+`<div class="cards">${metric('Pedidos aguardando NF',pending.length,'Pedidos confirmados ou concluídos')}${metric('Notas fiscais registradas',(invoices||[]).length,'Notas vinculadas aos pedidos')}</div><div class="panel"><h3>Pedidos aguardando faturamento</h3><p class="note">Ao registrar a NF, o sistema valida o pedido e gera as saídas de estoque de todos os itens. Pedidos antigos que já tiveram baixa não serão descontados novamente.</p>${pending.length?`<div class="tablewrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Situação</th><th>Estoque</th><th>Ação</th></tr></thead><tbody>${pendRows}</tbody></table></div>`:'<div class="empty">Não há pedidos aguardando nota fiscal.</div>'}</div><div class="panel" style="margin-top:18px"><h3>Notas fiscais registradas</h3>${table('notas_fiscais',invoices||[],'invoice_number,series,orders.order_number,orders.customers.name,issued_at,status')}</div><div class="importalerts"><b>Observação:</b> este módulo não transmite NF-e à SEFAZ. A emissão fiscal continua no emissor utilizado pela empresa; aqui você registra número, série, chave e data da nota para integrar faturamento e estoque.</div>`;return}
+if(page==='orcamentos'){const {data,error}=await supabase.from('quotes').select('*,customers(name),seller:profiles!quotes_seller_id_fkey(full_name,email)').order('created_at',{ascending:false});if(error)throw error;v.innerHTML=heading('Orçamentos','Propostas comerciais vinculadas a clientes, produtos e vendedor responsável.',btn('＋ Novo orçamento',"openForm('orcamentos')"))+table('orcamentos',data||[],'quote_number,customers.name,seller.full_name,created_at,total,status');return}
+if(page==='financeiro'){if(!hasFinance())throw new Error('Seu perfil não possui permissão para acessar o financeiro.');const [r,e,settings,sellers]=await Promise.all([supabase.from('receivables').select('*,customers(name)').order('due_date'),supabase.from('financial_entries').select('*').order('due_date'),supabase.from('company_settings').select('default_commission_rate').eq('id',1).single(),supabase.from('profiles').select('id,full_name,email,role').eq('active',true).order('full_name')]);if(r.error)throw r.error;if(e.error)throw e.error;if(settings.error)throw settings.error;if(sellers.error)throw sellers.error;defaultCommissionRate=Number(settings.data.default_commission_rate??1);const opts=(sellers.data||[]).map(x=>`<option value="${x.id}">${esc(x.full_name||x.email||'Vendedor')}</option>`).join('');const today=localDateStr(new Date()),monthStart=localDateStr(new Date(new Date().getFullYear(),new Date().getMonth(),1));v.innerHTML=heading('Financeiro','Contas a receber, lançamentos e comissões calculadas sobre pedidos confirmados.',btn('＋ Novo lançamento',"openForm('financeiro')"))+`<h3>Contas a receber</h3>${table('receber',r.data||[],'description,customers.name,amount,paid_amount,due_date,status') }<h3 style="margin-top:22px">Lançamentos financeiros</h3>${table('financeiro',e.data||[],'description,entry_type,amount,due_date,status')}<div class="panel" style="margin-top:22px"><div class="heading"><div><h2>Comissões de vendedores</h2><p>Apuração pelas vendas com pedido confirmado ou concluído. A comissão é calculada sobre o total líquido do pedido.</p></div></div><div class="formgrid"><div class="field"><label>Data inicial</label><input type="date" id="commission_from" value="${monthStart}"></div><div class="field"><label>Data final</label><input type="date" id="commission_to" value="${today}"></div><div class="field"><label>Vendedor</label><select id="commission_seller"><option value="">Todos os vendedores</option>${opts}</select></div><div class="field" style="justify-content:end"><button class="btn" onclick="refreshSellerReport('commission')">Atualizar apuração</button></div></div><div id="commission_results" class="loading">Carregando comissões...</div><div class="right" style="justify-content:flex-start;flex-wrap:wrap;margin-top:12px"><button class="btn light" onclick="exportSellerReport('commission')">Exportar comissões CSV</button><button class="btn light" onclick="printSellerReport('commission')">Imprimir / PDF</button></div><div class="formgrid" style="margin-top:14px"><div class="field"><label>Comissão padrão para novos pedidos (%)</label><input type="number" id="default_commission_rate" min="0" max="100" step="0.01" value="${defaultCommissionRate.toFixed(2)}" ${isAdmin()?'':'disabled'}></div><div class="field" style="justify-content:end">${isAdmin()?`<button class="btn light" onclick="saveDefaultCommissionRate()">Salvar taxa padrão</button>`:'<span class="note">Somente o Administrador PCA pode alterar a taxa padrão.</span>'}</div></div><p class="note">A taxa padrão é gravada em cada pedido no momento da criação. Alterar a taxa não recalcula pedidos anteriores. Esta apuração identifica o valor de comissão; não registra o pagamento ao vendedor.</p></div>`;window.commissionReportSellers=sellers.data||[];refreshSellerReport('commission');return}
+if(page==='relatorios'){const [orders,receivables,products,customers,sellers]=await Promise.all([supabase.from('orders').select('order_number,total,status,created_at,seller_id,commission_rate'),supabase.from('receivables').select('description,amount,paid_amount,due_date,status'),supabase.from('products').select('name,sku,stock_quantity,price'),supabase.from('customers').select('name,cnpj,phone,city'),supabase.from('profiles').select('id,full_name,email,role').eq('active',true).order('full_name')]);for(const x of [orders,receivables,products,customers,sellers])if(x.error)throw x.error;const today=localDateStr(new Date()),monthStart=localDateStr(new Date(new Date().getFullYear(),new Date().getMonth(),1));const sellerOpts=(sellers.data||[]).map(x=>`<option value="${x.id}">${esc(x.full_name||x.email||'Vendedor')}</option>`).join('');v.innerHTML=heading('Relatórios','Indicadores e exportações de vendas, clientes, produtos e financeiro.')+`<div class="cards">${metric('Pedidos',orders.data.length)}${metric('Contas a receber',receivables.data.length)}${metric('Produtos',products.data.length)}${metric('Clientes',customers.data.length)}</div><div class="panel"><h3>Vendas por vendedor</h3><p class="note">Considera somente pedidos confirmados ou concluídos, excluindo rascunhos e cancelamentos.</p><div class="formgrid"><div class="field"><label>Data inicial</label><input type="date" id="sales_from" value="${monthStart}"></div><div class="field"><label>Data final</label><input type="date" id="sales_to" value="${today}"></div><div class="field"><label>Vendedor</label><select id="sales_seller"><option value="">Todos os vendedores</option>${sellerOpts}</select></div><div class="field" style="justify-content:end"><button class="btn" onclick="refreshSellerReport('sales')">Gerar relatório</button></div></div><div id="sales_results" class="loading">Carregando vendas por vendedor...</div><div class="right" style="justify-content:flex-start;flex-wrap:wrap;margin-top:12px"><button class="btn light" onclick="exportSellerReport('sales')">Exportar CSV</button><button class="btn light" onclick="printSellerReport('sales')">Imprimir / PDF</button></div></div><div class="panel" style="margin-top:18px"><h3>Exportar dados gerais</h3><div class="right" style="justify-content:flex-start;flex-wrap:wrap">${btn('Pedidos CSV',"exportData('orders')")} ${btn('Clientes CSV',"exportData('customers')",'light')} ${btn('Produtos CSV',"exportData('products')",'light')} ${btn('Contas CSV',"exportData('receivables')",'light')} ${btn('Imprimir / PDF',"window.print()",'light')}</div><p class="note">A exportação respeita as políticas de acesso do usuário conectado.</p></div>`;window.reportCache={orders:orders.data,receivables:receivables.data,products:products.data,customers:customers.data};window.salesReportSellers=sellers.data||[];refreshSellerReport('sales');return}
+if(page==='importacao'){renderMasterImportPage();return}
+if(page==='usuarios'){
+ if(!isAdmin())throw new Error('Somente o Administrador PCA pode gerenciar usuários.');
+ const [{data,error},{data:permissions,error:permissionError}]=await Promise.all([supabase.functions.invoke('pca-manage-users',{body:{action:'list'}}),supabase.from('user_module_access').select('*')]);
+ if(error)throw error;if(permissionError)throw permissionError;
+ const accessMap=new Map((permissions||[]).map(x=>[x.user_id,x]));
+ const roleLabels={administrador:'Administrador',gerente:'Gerente',supervisor:'Supervisor',vendedor:'Vendedor',financeiro:'Financeiro',estoque:'Estoque'};
+ const userRows=(data.users||[]).map(u=>{const a=accessMap.get(u.id)||{};return `<tr data-access-user="${u.id}"><td><b>${esc(u.full_name||u.email||'Usuário')}</b><small class="note" style="display:block">${esc(u.email||'')}</small></td><td><label><input type="checkbox" data-access="access_sales" ${a.access_sales?'checked':''}> Acesso ao ERP</label><select data-access="profile_role" style="width:100%;margin-top:5px;padding:6px;border:1px solid #d6e0ea;border-radius:7px">${Object.entries(roleLabels).map(([value,label])=>`<option value="${value}" ${u.role===value?'selected':''}>${label}</option>`).join('')}</select></td><td><label><input type="checkbox" data-access="access_merch" ${a.access_merch?'checked':''}> Acesso ao Merchan</label><select data-access="merch_role" style="width:100%;margin-top:5px;padding:6px;border:1px solid #d6e0ea;border-radius:7px"><option value="promotor" ${(a.merch_role||'promotor')==='promotor'?'selected':''}>Promotor</option><option value="gerencia" ${a.merch_role==='gerencia'?'selected':''}>Gerência Merchan</option></select></td><td><button class="btn light" onclick="saveModulePermissions('${u.id}')">Salvar perfil</button></td></tr>`}).join('');
+ v.innerHTML=heading('Acessos e perfis','Configure o acesso ao ERP e ao Merchan. A gerência é um perfil, não um sistema separado.',btn('＋ Novo usuário',"openForm('usuarios')"))+table('usuarios',data.users||[],'full_name,email,role,active')+`<div class="panel" style="margin-top:18px"><h3>Perfil e acesso por usuário</h3><p class="note">No ERP, escolha o perfil de Administrador, Gerente, Supervisor, Vendedor, Financeiro ou Estoque. No Merchan, escolha Promotor ou Gerência. O usuário só verá os ambientes liberados.</p><div class="tablewrap"><table><thead><tr><th>Usuário</th><th>ERP / perfil</th><th>Merchan / perfil</th><th>Ação</th></tr></thead><tbody>${userRows||'<tr><td colspan="4">Nenhum usuário cadastrado.</td></tr>'}</tbody></table></div></div>`;
+ return
+}}
+const masterImportTemplates={
+ produtos:{filename:'modelo_importacao_produtos.xlsx',sheet:'Produtos',headers:['SKU','Nome do produto','Marca','Categoria','Unidade','Unidades por embalagem','Preço de venda','Custo','Estoque atual','Estoque mínimo','Ativo','Observações'],keys:['sku','name','brand','category','unit','package_units','price','cost','stock_quantity','min_stock','active','notes'],description:'Cadastro ou atualização de produtos. SKU é a chave preferencial. O estoque informado será aplicado como saldo exato por movimentação de ajuste auditada.'},
+ precos:{filename:'modelo_tabela_precos.xlsx',sheet:'Tabela de preços',headers:['SKU','Nome do produto','Novo preço de venda','Novo custo'],keys:['sku','name','price','cost'],description:'Atualiza preço de venda e, opcionalmente, custo. Os preços são refletidos automaticamente em pedidos em rascunho e orçamentos abertos quando ainda usam o preço antigo da tabela.'},
+ clientes:{filename:'modelo_importacao_clientes.xlsx',sheet:'Clientes',headers:['Nome / Razão social','CNPJ','E-mail','Telefone','Nome do contato','Endereço','Cidade','UF','CEP','Observações'],keys:['name','cnpj','email','phone','contact_name','address','city','state','zip_code','notes'],description:'Cadastro ou atualização em massa de clientes. CNPJ identifica o cadastro existente; sem CNPJ, o sistema procura pelo nome e cidade.'}
+};
+window.masterImportState={};
+function renderMasterImportPage(){
+ const canProducts=['administrador','gerente','supervisor'].includes(profile?.role),canPrices=['administrador','gerente','supervisor'].includes(profile?.role),canCustomers=hasSales();
+ const card=(kind,title,description,allowed,permission)=>`<div class="importcard"><h3>${title}</h3><p>${description}</p>${allowed?`<div class="right" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn light" onclick="downloadMasterTemplate('${kind}')">Baixar modelo Excel</button></div><input type="file" id="master_file_${kind}" accept=".xlsx,.xls,.csv"/><button class="btn block" onclick="prepareMasterImport('${kind}')">Analisar planilha</button><div id="master_preview_${kind}" class="importpreview"></div>`:`<div class="importalerts">Acesso restrito: ${permission}</div>`}</div>`;
+ $('view').innerHTML=heading('Importação em massa','Envie arquivos Excel ou CSV para cadastrar e atualizar os dados do PCA ERP.')+`<div class="panel"><b>Como funciona</b><p class="note">Baixe o modelo, preencha uma linha por registro e envie o arquivo. Antes de gravar, o sistema mostra uma prévia, identifica linhas inválidas e evita duplicidades. Nada é salvo até você confirmar a importação.</p><div class="importalerts"><b>Importante:</b> atualizações de preços alteram somente pedidos em rascunho e orçamentos em aberto que ainda utilizem o preço antigo do cadastro. Pedidos confirmados e preços negociados manualmente são preservados. O estoque enviado na planilha de produtos substitui o saldo atual por meio de movimentação auditada.</div></div><div class="importcards">${card('produtos','Produtos e estoque',masterImportTemplates.produtos.description,canProducts,'estoque, supervisão ou administração')}${card('precos','Tabela de preços',masterImportTemplates.precos.description,canPrices,'administração, gerência ou supervisão')}${card('clientes','Clientes',masterImportTemplates.clientes.description,canCustomers,'equipe comercial e administração')}</div><div class="panel"><h3>Regras de identificação</h3><p class="note"><b>Produtos:</b> SKU; se não houver SKU, nome do produto. <b>Clientes:</b> CNPJ; se não houver CNPJ, nome e cidade. <b>Tabela de preços:</b> SKU ou nome do produto. Cada arquivo aceita até 2.000 linhas.</p></div>`;
+}
+window.downloadMasterTemplate=(kind)=>{try{const t=masterImportTemplates[kind];if(!t)throw new Error('Modelo não encontrado.');const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([t.headers]);ws['!cols']=t.headers.map(h=>({wch:Math.max(18,h.length+4)}));XLSX.utils.book_append_sheet(wb,ws,t.sheet);XLSX.writeFileXLSX(wb,t.filename)}catch(e){alert(e.message||'Não foi possível gerar o modelo Excel.')}};
+function normImportHeader(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')}
+function parseImportNumber(value){if(value===null||value===undefined||String(value).trim()==='')return null;if(typeof value==='number')return Number.isFinite(value)?value:null;let s=String(value).trim().replace(/R\$/gi,'').replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return Number.isFinite(n)?n:NaN}
+function parseImportBoolean(value){if(value===null||value===undefined||String(value).trim()==='')return null;const s=normImportHeader(value);if(['0','false','nao','n','inativo','inativa'].includes(s))return false;if(['1','true','sim','s','ativo','ativa','yes','y'].includes(s))return true;return null}
+function normalizeMasterRow(source,kind){
+ const aliases={
+  sku:['sku','codigo','codigo_sku','codigo_produto','cod_produto','referencia'],name:['nome','name','produto','cliente','descricao','nome_produto','nome_do_produto','nome_razao_social','razao_social'],
+  brand:['marca','brand'],category:['categoria','category','grupo'],unit:['unidade','unit'],package_units:['unidades_por_embalagem','unidades_embalagem','package_units','itens_por_embalagem'],
+  price:['preco','preco_venda','preco_de_venda','novo_preco_venda','novo_preco_de_venda','preco_novo','valor_unitario','price'],cost:['custo','novo_custo','cost'],stock_quantity:['estoque','estoque_atual','estoque_inicial','saldo','saldo_atual','stock_quantity','quantidade_estoque'],min_stock:['estoque_minimo','estoque_min','min_stock'],active:['ativo','ativa','active','situacao','status'],notes:['observacao','observacoes','obs','notes'],
+  cnpj:['cnpj','cpf_cnpj','documento'],email:['email','e_mail'],phone:['telefone','celular','fone','phone'],contact_name:['nome_do_contato','contato','responsavel','contact_name'],address:['endereco','logradouro','address'],city:['cidade','municipio','city'],state:['uf','estado','state'],zip_code:['cep','codigo_postal','zip_code']
+ };
+ const normalized={};for(const [key,value] of Object.entries(source)){const h=normImportHeader(key);normalized[h]=value}
+ const get=k=>{for(const a of aliases[k]||[k])if(Object.prototype.hasOwnProperty.call(normalized,a))return normalized[a];return ''};
+ const str=k=>String(get(k)??'').trim();
+ const row={};
+ for(const k of ['sku','name','brand','category','unit','notes','cnpj','email','phone','contact_name','address','city','state','zip_code']){const v=str(k);if(v!=='')row[k]=v}
+ for(const k of ['package_units','price','cost','stock_quantity','min_stock']){const v=parseImportNumber(get(k));if(v!==null)row[k]=v;else if(String(get(k)??'').trim()!=='')row[k]=NaN}
+ const active=parseImportBoolean(get('active'));if(active!==null)row.active=active;
+ if(row.state)row.state=row.state.toUpperCase().slice(0,2);
+ if(row.sku)row.sku=row.sku.toUpperCase();
+ if(row.cnpj)row.cnpj=row.cnpj.replace(/\D/g,'');
+ return row;
+}
+window.prepareMasterImport=async(kind)=>{
+ const target=$('master_preview_'+kind),input=$('master_file_'+kind);if(!target||!input?.files?.length)return alert('Selecione uma planilha Excel ou CSV primeiro.');
+ const file=input.files[0];if(file.size>10*1024*1024)return alert('O arquivo deve ter no máximo 10 MB.');
+ target.innerHTML='<div class="loading">Lendo e validando a planilha...</div>';
+ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{cellDates:false});const sheet=wb.Sheets[wb.SheetNames[0]];if(!sheet)throw new Error('A primeira aba da planilha está vazia.');
+  const raw=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:true,blankrows:false});if(!raw.length)throw new Error('A planilha não possui linhas de dados abaixo do cabeçalho.');if(raw.length>2000)throw new Error('O limite é de 2.000 linhas por importação. Divida o arquivo em partes.');
+  const rows=[],errors=[],seen=new Set();
+  raw.forEach((source,i)=>{const rowNo=i+2,row=normalizeMasterRow(source,kind);const allBlank=Object.values(row).every(v=>v===undefined||v===null||v==='');if(allBlank)return;
+   if(kind==='clientes'&&!row.name)errors.push(`Linha ${rowNo}: nome / razão social é obrigatório.`);
+   if(kind==='produtos'){if(!row.name)errors.push(`Linha ${rowNo}: nome do produto é obrigatório.`);if(row.price===undefined)errors.push(`Linha ${rowNo}: preço de venda é obrigatório.`);if(row.price!==undefined&&(!Number.isFinite(row.price)||row.price<0))errors.push(`Linha ${rowNo}: preço de venda inválido.`);if(row.cost!==undefined&&(!Number.isFinite(row.cost)||row.cost<0))errors.push(`Linha ${rowNo}: custo inválido.`);if(row.stock_quantity!==undefined&&(!Number.isFinite(row.stock_quantity)||row.stock_quantity<0))errors.push(`Linha ${rowNo}: estoque inválido.`);if(row.package_units!==undefined&&(!Number.isFinite(row.package_units)||row.package_units<0))errors.push(`Linha ${rowNo}: unidades por embalagem inválidas.`);if(row.min_stock!==undefined&&(!Number.isFinite(row.min_stock)||row.min_stock<0))errors.push(`Linha ${rowNo}: estoque mínimo inválido.`)}
+   if(kind==='precos'){if(!row.sku&&!row.name)errors.push(`Linha ${rowNo}: informe SKU ou nome do produto.`);if(row.price===undefined||!Number.isFinite(row.price)||row.price<0)errors.push(`Linha ${rowNo}: novo preço de venda válido é obrigatório.`);if(row.cost!==undefined&&(!Number.isFinite(row.cost)||row.cost<0))errors.push(`Linha ${rowNo}: novo custo inválido.`)}
+   const key=kind==='clientes'?(row.cnpj?'cnpj:'+row.cnpj:'nome:'+normImportHeader(row.name)+'|'+normImportHeader(row.city||'')):(row.sku?'sku:'+row.sku.toLowerCase():'nome:'+normImportHeader(row.name||''));if(seen.has(key))errors.push(`Linha ${rowNo}: registro duplicado dentro da própria planilha (${row.sku||row.cnpj||row.name||'sem identificação'}).`);seen.add(key);
+   rows.push(row);
+  });
+  if(!rows.length)throw new Error('Nenhuma linha preenchida foi encontrada.');
+  window.masterImportState[kind]={rows,fileName:file.name,errors};
+  const preview=rows.slice(0,8),headers=kind==='clientes'?['name','cnpj','phone','city']:kind==='precos'?['sku','name','price','cost']:['sku','name','unit','price','cost','stock_quantity'];
+  const label={name:'Nome',sku:'SKU',cnpj:'CNPJ',phone:'Telefone',city:'Cidade',unit:'Unidade',price:'Preço venda',cost:'Custo',stock_quantity:'Estoque'};
+  target.innerHTML=`<div class="panel"><b>${esc(file.name)}</b><p class="note">${rows.length} linha(s) lida(s). Prévia das primeiras ${preview.length}.</p>${errors.length?`<div class="importalerts"><b>${errors.length} problema(s) encontrados:</b><br>${errors.slice(0,15).map(esc).join('<br>')}${errors.length>15?'<br>...':''}</div>`:'<div class="importsuccess">Validação básica concluída. Nenhum erro de preenchimento ou duplicidade na planilha.</div>'}<div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${label[h]}</th>`).join('')}</tr></thead><tbody>${preview.map(r=>`<tr>${headers.map(h=>`<td>${esc(r[h]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">A importação será feita no banco do PCA ERP somente depois da sua confirmação. Duplicidades com registros já existentes serão atualizadas por SKU ou CNPJ.</p><button class="btn block" style="margin-top:12px" onclick="commitMasterImport('${kind}')" ${errors.length?'disabled':''}>Importar ${rows.length} registro(s) para o sistema</button></div>`;
+ }catch(e){target.innerHTML=`<div class="importalerts">${esc(e.message||'Não foi possível ler a planilha.')}</div>`;window.masterImportState[kind]=null}
+};
+window.commitMasterImport=async(kind)=>{
+ const state=window.masterImportState[kind];if(!state?.rows?.length)return alert('Analise a planilha antes de importar.');if(state.errors?.length)return alert('Corrija os erros informados na prévia antes de importar.');
+ const confirmation=kind==='precos'?'Atualizar a tabela de preços? Pedidos confirmados e valores negociados manualmente serão preservados.':'Confirmar a importação? Registros existentes serão atualizados conforme SKU ou CNPJ.';
+ if(!confirm(`${confirmation}\n\nArquivo: ${state.fileName}\nRegistros: ${state.rows.length}`))return;
+ const target=$('master_preview_'+kind);if(target)target.insertAdjacentHTML('beforeend','<div class="loading">Gravando registros no PCA ERP...</div>');
+ try{
+  const {data,error}=await supabase.rpc('pca_import_master_data',{p_kind:kind,p_rows:state.rows});if(error)throw error;
+  const result=data||{};const parts=[`${Number(result.inserted||0)} novo(s)`,`${Number(result.updated||0)} atualizado(s)`];if(Number(result.stock_movements||0))parts.push(`${Number(result.stock_movements)} ajuste(s) de estoque`);if(Number(result.draft_price_lines_updated||0))parts.push(`${Number(result.draft_price_lines_updated)} item(ns) de pedidos/orçamentos com preço atualizado`);
+  if(target)target.innerHTML=`<div class="importsuccess"><b>Importação concluída!</b><br>${parts.join(' • ')}<br><span class="importsample">Arquivo: ${esc(state.fileName)}. Os dados já estão disponíveis nos cadastros, pedidos e orçamentos.</span><br><button class="btn light" style="margin-top:10px" onclick="prepareMasterImport('${kind}')">Analisar outro arquivo</button></div>`;
+  window.masterImportState[kind]=null;if($('master_file_'+kind))$('master_file_'+kind).value='';
+ }catch(e){if(target)target.insertAdjacentHTML('beforeend',`<div class="importalerts">A importação não foi concluída. ${esc(e.message||'Erro ao gravar os dados.')}</div>`);}
+};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function table(kind,rows,cols){if(!rows.length)return '<div class="empty">Nenhum registro encontrado.</div>';const maps={clientes:{name:'Nome / Razão social',cnpj:'CNPJ',phone:'Telefone',city:'Cidade'},produtos:{name:'Produto',sku:'SKU',price:'Preço',stock_quantity:'Estoque',unit:'Unidade'},pedidos:{order_number:'Pedido', 'customers.name':'Cliente','seller.full_name':'Vendedor',created_at:'Data',total:'Total',status:'Status'},orcamentos:{quote_number:'Orçamento','customers.name':'Cliente','seller.full_name':'Vendedor',created_at:'Data',total:'Total',status:'Status'},receber:{description:'Descrição','customers.name':'Cliente',amount:'Valor',paid_amount:'Pago',due_date:'Vencimento',status:'Situação'},financeiro:{description:'Descrição',entry_type:'Tipo',amount:'Valor',due_date:'Vencimento',status:'Situação'},usuarios:{full_name:'Nome',email:'E-mail',role:'Perfil',active:'Ativo'},notas_fiscais:{invoice_number:'Número NF',series:'Série','orders.order_number':'Pedido','orders.customers.name':'Cliente',issued_at:'Emissão',status:'Situação'}};const keys=cols.split(',');return `<div class="tablewrap"><table><thead><tr>${keys.map(k=>`<th>${maps[k]||k}</th>`).join('')}<th>Ações</th></tr></thead><tbody>${rows.map(r=>`<tr>${keys.map(k=>{let val=k.includes('.')?k.split('.').reduce((a,x)=>a?.[x],r):r[k];if(k==='price'||k==='total'||k==='amount'||k==='paid_amount')val=money(val);if(k==='created_at'||k==='due_date'||k==='issued_at')val=dateFmt(String(val||'').slice(0,10));if(k==='status'||k==='active')val=`<span class="pill ${String(val)==='cancelado'||val===false?'cancel':String(val)==='rascunho'||String(val)==='aberto'?'pending':''}">${esc(val===true?'Sim':val===false?'Não':val)}</span>`;return `<td>${esc(val??'—')}</td>`}).join('')}<td>${actions(kind,r)}</td></tr>`).join('')}</tbody></table></div>`}
+function actions(kind,r){if(kind==='notas_fiscais')return '<span class="muted">Registrada</span>';if(kind==='clientes'||kind==='produtos')return `<button class="btn light" onclick="editRecord('${kind}','${r.id}')">Editar</button>`;if(kind==='pedidos'||kind==='orcamentos'){const edit=r.status==='rascunho'||(kind==='orcamentos'&&r.status==='enviado')?`<button class="btn light" onclick="editDocument('${kind}','${r.id}')">Editar</button>`:'';const confirmBtn=kind==='pedidos'&&r.status==='rascunho'?`<button class="btn green" onclick="confirmOrder('${r.id}')">Confirmar</button>`:'';const cancelBtn=kind==='pedidos'&&r.status==='rascunho'?`<button class="btn danger" onclick="cancelOrder('${r.id}')">Cancelar</button>`:'';return `<div class="docactions"><button class="btn light" onclick="viewDocument('${kind}','${r.id}')">Abrir</button><button class="btn light" onclick="printDocument('${kind}','${r.id}')">PDF</button>${edit}${confirmBtn}${cancelBtn}</div>`}if(kind==='receber'&&r.status!=='pago'&&r.status!=='cancelado')return `<button class="btn light" onclick="payReceivable('${r.id}','${r.amount}','${r.paid_amount}')">Registrar pagamento</button>`;if(kind==='usuarios'&&r.id!==session.user.id)return `<button class="btn ${r.active?'danger':'light'}" onclick="toggleUser('${r.id}',${!r.active})">${r.active?'Bloquear':'Ativar'}</button>`;return '—'}
+const closeModal=()=>$('modalback').style.display='none';$('modalclose').onclick=$('modalcancel').onclick=closeModal;$('modalback').addEventListener('click',e=>{if(e.target===$('modalback'))closeModal()});
+function field(id,label,type='text',required=true,opts=''){return `<div class="field"><label>${label}</label>${type==='select'?`<select name="${id}" ${required?'required':''}>${opts.split('|').map(o=>`<option value="${o.split('::')[0]}">${o.split('::')[1]||o}</option>`).join('')}</select>`:`<input name="${id}" type="${type}" ${required?'required':''} ${type==='number'?'step="0.01"':''}>`}</div>`}
+async function openForm(kind,id=null){
+ formKind=kind;editing=null;$('recordform').dataset.editTable='';$('recordform').dataset.editId='';$('formfields').innerHTML='';$('dynamicitems').innerHTML='';$('formmsg').textContent='';let html='';let existing=null;let existingItems=[];
+ if(id&&(kind==='pedidos'||kind==='orcamentos')){
+  const headTable=kind==='pedidos'?'orders':'quotes',itemTable=kind==='pedidos'?'order_items':'quote_items',fk=kind==='pedidos'?'order_id':'quote_id';
+  const {data,error}=await supabase.from(headTable).select('*').eq('id',id).single();if(error)throw error;
+  if(kind==='pedidos'&&data.status!=='rascunho'){alert('Somente pedidos em rascunho podem ser editados. Pedidos confirmados preservam o histórico de estoque e financeiro.');return}
+  if(kind==='orcamentos'&&!['rascunho','enviado'].includes(data.status)){alert('Este orçamento não pode mais ser editado pelo status atual.');return}
+  const {data:items,error:itemError}=await supabase.from(itemTable).select('*').eq(fk,id).order('created_at');if(itemError)throw itemError;
+  existing=data;existingItems=items||[];editing={kind,id,record:data,items:existingItems};
+ }
+ if(kind==='clientes'){$('modtitle').textContent='Novo cliente';html=field('name','Nome / Razão social')+field('cnpj','CNPJ','text',false)+field('phone','Telefone','text',false)+field('email','E-mail','email',false)+field('contact_name','Contato','text',false)+field('address','Endereço','text',false)+field('city','Cidade','text',false)+field('state','UF','text',false)+field('zip_code','CEP','text',false)}
+ if(kind==='produtos'){$('modtitle').textContent='Novo produto';html=field('name','Nome do produto')+field('sku','Código / SKU','text',false)+field('brand','Marca','text',false)+field('category','Categoria','text',false)+field('unit','Unidade','select',true,'fardo|kg|unidade|caixa|pacote')+field('package_units','Unidades por embalagem','number',false)+field('price','Preço de venda (R$)','number')+field('cost','Custo (R$)','number',false)+field('stock_quantity','Estoque inicial','number')+field('min_stock','Estoque mínimo','number',false)+field('notes','Observações','text',false)}
+ if(kind==='pedidos'||kind==='orcamentos'){
+  const {data:customers,error}=await supabase.from('customers').select('id,name,active').order('name');if(error)throw error;
+  const {data:products,error:pe}=await supabase.from('products').select('id,name,price,stock_quantity,active').order('name');if(pe)throw pe;
+  const {data:allSellers,error:se}=await supabase.from('profiles').select('id,full_name,email,role,active').eq('active',true).order('full_name');if(se)throw se;
+  const canAssignSeller=['administrador','gerente','supervisor'].includes(profile.role);let usableSellers=(allSellers||[]).filter(x=>x.role==='vendedor'||x.id===session.user.id);if(!usableSellers.some(x=>x.id===session.user.id)&&profile.active)usableSellers.push(profile);if(existing?.seller_id&&!usableSellers.some(x=>x.id===existing.seller_id))usableSellers.push({id:existing.seller_id,full_name:'Vendedor atual do documento',email:''});if(!canAssignSeller)usableSellers=usableSellers.filter(x=>x.id===session.user.id);
+  const {data:companySettings,error:csError}=await supabase.from('company_settings').select('default_commission_rate').eq('id',1).single();if(csError)throw csError;defaultCommissionRate=Number(companySettings.default_commission_rate??1);
+  const usableCustomers=(customers||[]).filter(x=>x.active||x.id===existing?.customer_id),usableProducts=(products||[]).filter(x=>x.active||existingItems.some(i=>i.product_id===x.id));
+  if(!usableCustomers.length)throw new Error('Cadastre um cliente ativo antes de criar pedidos ou orçamentos.');if(!usableProducts.length)throw new Error('Cadastre um produto ativo antes de criar pedidos ou orçamentos.');
+  window.selectCustomers=usableCustomers;window.selectProducts=usableProducts;window.selectSellers=usableSellers;
+  $('modtitle').textContent=(existing?'Editar ':'Novo ')+(kind==='pedidos'?'pedido':'orçamento')+(existing?' #'+(existing.order_number||existing.quote_number):'');
+  const sellerOptions=usableSellers.map(x=>x.id+'::'+(x.full_name||x.email||'Vendedor')).join('|');
+  html=field('customer_id','Cliente','select',true,usableCustomers.map(x=>x.id+'::'+x.name).join('|'))+field('seller_id','Vendedor responsável','select',true,sellerOptions)+field('representative','Representada','text',false);
+  if(kind==='pedidos')html+=field('purchase_order_number','Número do pedido de compra','text',false);
+  html+=field('payment_method','Forma de pagamento','select',true,'pix::PIX|boleto::Boleto|transferencia::Transferência|dinheiro::Dinheiro|cartao::Cartão|outro::Outro')+field('payment_terms_days','Prazo (dias)','select',true,'0::À vista|7::07 dias|14::14 dias|21::21 dias|28::28 dias|35::35 dias|42::42 dias')+field('delivery_date','Previsão de entrega','date',false)+(kind==='orcamentos'?field('valid_until','Validade do orçamento','date',false):'')+field('notes','Observações','text',false);
+  orderLines=existingItems.length?existingItems.map(x=>({product_id:x.product_id,quantity:Number(x.quantity),unit_price:Number(x.unit_price),discount_amount:Number(x.discount_amount||0)})): [{quantity:1,unit_price:0,discount_amount:0}];
+  $('dynamicitems').innerHTML='<div class="rowitems"><b>Itens do documento</b><div id="lineitems"></div><button type="button" class="btn light" id="addline">＋ Adicionar produto</button><p class="note" id="totalpreview">Total: R$ 0,00</p></div>';
+  renderLines();$('addline').onclick=()=>{orderLines.push({quantity:1,unit_price:0,discount_amount:0});renderLines()};
+ }
+ if(kind==='notas_fiscais'){if(!canInvoice())throw new Error('Somente administração, gerência, supervisão ou financeiro podem registrar notas fiscais.');let oq=supabase.from('orders').select('id,order_number,total,status,stock_deducted_at,customers(name)').in('status',['confirmado','concluido']).order('created_at',{ascending:false});if(id)oq=oq.eq('id',id);const [{data:availableOrders,error:oe},{data:alreadyInvoiced,error:ie}]=await Promise.all([oq,supabase.from('sales_invoices').select('order_id')]);if(oe)throw oe;if(ie)throw ie;const invoiced=new Set((alreadyInvoiced||[]).map(x=>x.order_id));const ready=(availableOrders||[]).filter(o=>!invoiced.has(o.id));if(!ready.length)throw new Error(id?'Este pedido já possui NF registrada ou ainda não está confirmado.':'Não há pedidos confirmados ou concluídos aguardando NF.');$('modtitle').textContent='Registrar nota fiscal emitida';const opts=ready.map(o=>o.id+'::Pedido #'+o.order_number+' • '+(o.customers?.name||'Cliente')+' • '+money(o.total)+(o.stock_deducted_at?' • estoque já baixado':' • baixa será realizada agora')).join('|');html=field('order_id','Pedido faturado','select',true,opts)+field('invoice_number','Número da NF-e','text')+field('series','Série da NF-e','text')+field('access_key','Chave de acesso (44 dígitos)','text',false)+field('issued_at','Data de emissão','date')+field('notes','Observações','text',false)}
+ if(kind==='movimento'){if(!hasStock())throw new Error('Seu perfil não tem permissão para movimentar estoque.');const {data:products,error}=await supabase.from('products').select('id,name,stock_quantity').eq('active',true).order('name');if(error)throw error;if(!products.length)throw new Error('Cadastre produtos antes de movimentar o estoque.');$('modtitle').textContent='Movimentação de estoque';html=field('product_id','Produto','select',true,products.map(x=>x.id+'::'+x.name+' • saldo '+x.stock_quantity).join('|'))+field('movement_type','Tipo de movimentação','select',true,'entrada::Entrada|saida::Saída|devolucao::Devolução|ajuste::Ajuste de saldo')+field('quantity','Quantidade / novo saldo para ajuste','number')+field('notes','Observação','text',false)}
+ if(kind==='financeiro'){$('modtitle').textContent='Novo lançamento financeiro';html=field('entry_type','Tipo','select',true,'despesa::Despesa|receita::Receita')+field('description','Descrição')+field('category','Categoria','text',false)+field('amount','Valor (R$)','number')+field('due_date','Vencimento','date',false)+field('supplier_name','Fornecedor','text',false)+field('payment_method','Forma de pagamento','select',false,'pix|boleto|transferencia|dinheiro|cartao|outro')+field('notes','Observações','text',false)}
+ if(kind==='usuarios'){$('modtitle').textContent='Novo usuário';html=field('full_name','Nome completo')+field('email','E-mail','email')+field('password','Senha inicial (mínimo 10 caracteres)','password')+field('role','Perfil','select',true,'vendedor|financeiro|estoque|supervisor|gerente|administrador')}
+ $('formfields').innerHTML=html;
+ if(existing){for(const [k,v] of Object.entries(existing)){const el=$('recordform').elements.namedItem(k);if(el)el.value=v??'';} }
+ if(kind==='notas_fiscais'){const d=$('recordform').elements.namedItem('issued_at');if(d)d.value=localDateStr(new Date());const series=$('recordform').elements.namedItem('series');if(series)series.value='1';}
+ $('modalback').style.display='flex';
+}
+function renderLines(){$('lineitems').innerHTML=orderLines.map((line,i)=>`<div class="linegrid" style="margin:8px 0"><div class="field wide" style="margin:0"><label>Produto</label><select data-line="${i}" data-part="product_id"><option value="">Selecione</option>${window.selectProducts.map(p=>`<option value="${p.id}" ${line.product_id===p.id?'selected':''}>${esc(p.name)} • Fardo 25 kg: ${money(fardoPrice(p))} • Kg: ${money(pricePerKg(fardoPrice(p)))} • saldo ${p.stock_quantity}</option>`).join('')}</select></div><div class="field" style="margin:0"><label>Qtd. (fardos)</label><input data-line="${i}" data-part="quantity" type="number" min="0.001" step="0.001" value="${line.quantity||1}"></div><div class="field" style="margin:0"><label>Preço do fardo (25 kg)</label><input data-line="${i}" data-part="unit_price" type="number" min="0" step="0.01" value="${line.unit_price??''}"><small class="note" data-kg-price="${i}">Preço por kg: ${money(pricePerKg(line.unit_price||0))}</small></div><div class="field" style="margin:0"><label>Desconto (R$)</label><input data-line="${i}" data-part="discount_amount" type="number" min="0" step="0.01" value="${line.discount_amount||0}"></div><button type="button" class="btn danger" data-remove-line="${i}">×</button></div>`).join('');$('lineitems').querySelectorAll('[data-line]').forEach(el=>el.onchange=()=>{const i=Number(el.dataset.line),part=el.dataset.part;orderLines[i][part]=el.value;if(part==='product_id'){const p=window.selectProducts.find(x=>x.id===el.value);if(p)orderLines[i].unit_price=fardoPrice(p)}renderLines()});$('lineitems').querySelectorAll('[data-line]').forEach(el=>el.oninput=()=>{const i=Number(el.dataset.line);orderLines[i][el.dataset.part]=el.value;updateTotal()});$('lineitems').querySelectorAll('[data-remove-line]').forEach(b=>b.onclick=()=>{orderLines.splice(Number(b.dataset.removeLine),1);renderLines()});updateTotal()}
+function updateTotal(){const total=orderLines.reduce((s,l)=>s+Math.max(0,Number(l.quantity||0)*Number(l.unit_price||0)-Number(l.discount_amount||0)),0),qty=orderLines.reduce((s,l)=>s+Number(l.quantity||0),0);$('totalpreview').textContent='Total: '+money(total)+' • '+qty.toLocaleString('pt-BR')+' fardos ('+(qty*FARDO_KG).toLocaleString('pt-BR')+' kg)';document.querySelectorAll('[data-kg-price]').forEach(el=>{const i=Number(el.dataset.kgPrice);el.textContent='Preço por kg: '+money(pricePerKg(orderLines[i]?.unit_price||0))})}
+$('recordform').onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));$('formmsg').textContent='';const submit=e.target.querySelector('[type=submit]');submit.disabled=true;try{
+ const editTable=e.target.dataset.editTable,editId=e.target.dataset.editId;
+ if((formKind==='clientes'||formKind==='produtos')&&editTable&&editId){const allowed=editTable==='customers'?['name','cnpj','phone','email','contact_name','address','city','state','zip_code']:['name','sku','brand','category','unit','package_units','price','cost','stock_quantity','min_stock','notes'];const payload=Object.fromEntries(Object.entries(data).filter(([k])=>allowed.includes(k)));if(editTable==='products')for(const k of ['price','cost','stock_quantity','min_stock','package_units'])payload[k]=payload[k]===''?0:Number(payload[k]??0);payload.updated_at=new Date().toISOString();const {error}=await supabase.from(editTable).update(payload).eq('id',editId);if(error)throw error;delete e.target.dataset.editTable;delete e.target.dataset.editId;closeModal();editing=null;await render();return;}
+ if(formKind==='clientes'){data.created_by=session.user.id;const {error}=await supabase.from('customers').insert(data);if(error)throw error}
+ if(formKind==='produtos'){data.created_by=session.user.id;for(const k of ['price','cost','stock_quantity','min_stock','package_units'])if(data[k]==='')data[k]=0;const {error}=await supabase.from('products').insert(data);if(error)throw error}
+ if(formKind==='notas_fiscais'){const invoice={order_id:data.order_id,invoice_number:data.invoice_number.trim(),series:data.series.trim()||'1',access_key:data.access_key?.trim()||null,issued_at:data.issued_at||localDateStr(new Date()),notes:data.notes||null,created_by:session.user.id};if(invoice.access_key&&!/^\d{44}$/.test(invoice.access_key))throw new Error('A chave de acesso deve conter exatamente 44 números.');const {error}=await supabase.from('sales_invoices').insert(invoice);if(error)throw error}
+ if(formKind==='movimento'){data.quantity=Number(data.quantity);data.created_by=session.user.id;data.balance_before=0;data.balance_after=0;const {error}=await supabase.from('stock_movements').insert(data);if(error)throw error}
+ if(formKind==='financeiro'){data.amount=Number(data.amount);data.created_by=session.user.id;const {error}=await supabase.from('financial_entries').insert(data);if(error)throw error}
+ if(formKind==='usuarios'){const {data:result,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'create',...data}});if(error)throw error;if(result?.error)throw new Error(result.error)}
+ if(formKind==='pedidos'||formKind==='orcamentos'){
+  const lines=orderLines.filter(l=>l.product_id&&Number(l.quantity)>0).map(l=>{const p=window.selectProducts.find(x=>x.id===l.product_id);if(!p)throw new Error('Um dos produtos selecionados não está disponível.');const qty=Number(l.quantity),price=Number(l.unit_price),discount=Number(l.discount_amount||0);return {product_id:l.product_id,product_name:p.name,quantity:qty,unit_price:price,discount_amount:discount,subtotal:qty*price-discount}});
+  if(!lines.length)throw new Error('Adicione ao menos um produto.');if(lines.some(l=>!Number.isFinite(l.quantity)||l.quantity<=0||!Number.isFinite(l.unit_price)||l.unit_price<0||l.discount_amount<0||l.discount_amount>l.quantity*l.unit_price))throw new Error('Revise quantidades, preços e descontos.');
+  const subtotal=lines.reduce((s,l)=>s+l.quantity*l.unit_price,0),discount_total=lines.reduce((s,l)=>s+l.discount_amount,0),total=lines.reduce((s,l)=>s+l.subtotal,0);if(total<=0)throw new Error('O total precisa ser maior que zero.');
+  const record={customer_id:data.customer_id,seller_id:data.seller_id||session.user.id,representative:data.representative||null,payment_method:data.payment_method,payment_terms_days:Number(data.payment_terms_days),delivery_date:data.delivery_date||null,subtotal,discount_total,total,notes:data.notes||null};
+  if(formKind==='pedidos')record.commission_rate=editing?.kind==='pedidos'?Number(editing.record.commission_rate??defaultCommissionRate):defaultCommissionRate;
+  const itemPayload=lines.map(({product_id,product_name,quantity,unit_price,discount_amount})=>({product_id,product_name,quantity,unit_price,discount_amount}));
+  if(formKind==='pedidos')record.purchase_order_number=data.purchase_order_number||null;else record.valid_until=data.valid_until||null;
+  if(editing?.kind===formKind){const {error}=await supabase.rpc('pca_update_sales_document',{p_kind:formKind,p_document_id:editing.id,p_payload:record,p_items:itemPayload});if(error)throw error}
+  else if(formKind==='pedidos'){
+   record.created_by=session.user.id;record.status='rascunho';const {data:order,error}=await supabase.from('orders').insert(record).select().single();if(error)throw error;const {error:lineError}=await supabase.from('order_items').insert(lines.map(x=>({...x,order_id:order.id})));if(lineError){await supabase.from('orders').delete().eq('id',order.id);throw lineError;}
+   if(confirm('Pedido salvo como rascunho. Deseja confirmar agora? O pedido será confirmado sem gerar financeiro ou baixar estoque. A conta a receber e a baixa de estoque serão geradas somente quando você registrar a NF emitida no PCA ERP.')){const {error:confirmError}=await supabase.from('orders').update({status:'confirmado'}).eq('id',order.id);if(confirmError)throw confirmError}
+  }else{
+   record.created_by=session.user.id;record.status='rascunho';delete record.commission_rate;const {data:quote,error}=await supabase.from('quotes').insert(record).select().single();if(error)throw error;const {error:lineError}=await supabase.from('quote_items').insert(lines.map(x=>({...x,quote_id:quote.id})));if(lineError){await supabase.from('quotes').delete().eq('id',quote.id);throw lineError;}
+  }
+ }
+ closeModal();editing=null;await render()
+ }catch(err){$('formmsg').textContent=err.message||'Erro ao salvar registro.'}finally{submit.disabled=false}};
+async function loadSalesDocument(kind,id){
+ const isOrder=kind==='pedidos',headTable=isOrder?'orders':'quotes',itemTable=isOrder?'order_items':'quote_items',fk=isOrder?'order_id':'quote_id',sellerFk=isOrder?'orders_seller_id_fkey':'quotes_seller_id_fkey';
+ const {data:doc,error}=await supabase.from(headTable).select('*').eq('id',id).single();if(error)throw error;
+ const [{data:items,error:itemError},{data:customer,error:customerError},{data:seller,error:sellerError}]=await Promise.all([
+  supabase.from(itemTable).select('*').eq(fk,id).order('created_at'),
+  supabase.from('customers').select('*').eq('id',doc.customer_id).single(),
+  supabase.from('profiles').select('full_name,email').eq('id',doc.seller_id).maybeSingle()
+ ]);
+ if(itemError)throw itemError;if(customerError)throw customerError;if(sellerError)throw sellerError;
+ return {kind,doc,items:items||[],customer,seller};
+}
+function documentStatus(s){return ({rascunho:'Rascunho',confirmado:'Confirmado',cancelado:'Cancelado',concluido:'Concluído',enviado:'Enviado',aprovado:'Aprovado',recusado:'Recusado',expirado:'Expirado',convertido:'Convertido'})[s]||s||'—'}
+function documentMarkup(x){const {kind,doc,items,customer,seller}=x,isOrder=kind==='pedidos',number=isOrder?doc.order_number:doc.quote_number;const rows=items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.product_name)}</td><td>${Number(it.quantity).toLocaleString('pt-BR')}</td><td>${money(it.unit_price)}</td><td>${money(pricePerKg(it.unit_price))}</td><td>${money(it.discount_amount)}</td><td>${money(it.subtotal)}</td></tr>`).join('');return `<div class="docmeta"><div><small>Cliente</small><b>${esc(customer.name)}</b></div><div><small>Número</small><b>${isOrder?'PEDIDO':'ORÇAMENTO'} #${number}</b></div><div><small>Documento / CNPJ</small><b>${esc(customer.cnpj||'—')}</b></div><div><small>Data de emissão</small><b>${dateFmt(String(doc.created_at||'').slice(0,10))}</b></div><div><small>Vendedor</small><b>${esc(seller?.full_name||seller?.email||'—')}</b></div><div><small>Status</small><b>${esc(documentStatus(doc.status))}</b></div>${isOrder?`<div><small>Comissão prevista</small><b>${Number(doc.commission_rate??1).toFixed(2).replace('.',',')}% • ${money(Number(doc.total||0)*Number(doc.commission_rate??1)/100)}</b></div>`:''}<div><small>Pagamento</small><b>${esc(String(doc.payment_method||'').toUpperCase())} • ${Number(doc.payment_terms_days||0)} dias</b></div><div><small>Previsão de entrega</small><b>${dateFmt(doc.delivery_date)}</b></div>${isOrder?`<div><small>Pedido de compra do cliente</small><b>${esc(doc.purchase_order_number||'—')}</b></div>`:`<div><small>Validade</small><b>${dateFmt(doc.valid_until)}</b></div>`}</div><div class="tablewrap"><table class="doctable"><thead><tr><th>#</th><th>Produto</th><th>Qtd. (fardos)</th><th>Preço do fardo (25 kg)</th><th>Preço por kg</th><th>Desconto</th><th>Subtotal</th></tr></thead><tbody>${rows||'<tr><td colspan="7">Nenhum item registrado.</td></tr>'}</tbody></table></div><div class="doctotal">Subtotal: ${money(doc.subtotal)}<br>Descontos: ${money(doc.discount_total)}<br>Total: ${money(doc.total)}</div>${doc.notes?`<p><b>Observações:</b> ${esc(doc.notes)}</p>`:''}`}
+window.viewDocument=async(kind,id)=>{try{$('doctitle').textContent='Carregando documento...';$('docbody').innerHTML='<div class="loading">Buscando documento e itens...</div>';$('docback').style.display='flex';const x=await loadSalesDocument(kind,id);window.currentSalesDocument=x;$('doctitle').textContent=(kind==='pedidos'?'Pedido #':'Orçamento #')+(kind==='pedidos'?x.doc.order_number:x.doc.quote_number);$('docbody').innerHTML=documentMarkup(x);$('docedit').style.display=(x.doc.status==='rascunho'||(kind==='orcamentos'&&x.doc.status==='enviado'))?'':'none';$('docedit').onclick=()=>{closeDoc();editDocument(kind,id)};$('docpdf').onclick=()=>printDocument(kind,id)}catch(e){$('docbody').innerHTML='<p class="error"></p>';$('docbody').querySelector('.error').textContent=e.message||'Não foi possível abrir o documento.'}};
+function closeDoc(){$('docback').style.display='none'}$('docclose').onclick=closeDoc;$('docback').addEventListener('click',e=>{if(e.target===$('docback'))closeDoc()});
+window.editDocument=(kind,id)=>openForm(kind,id).catch(e=>alert(e.message||'Não foi possível abrir a edição.'));
+window.printDocument=async(kind,id)=>{const w=window.open('','_blank');if(!w){alert('O navegador bloqueou a nova janela. Permita pop-ups para este site e tente novamente.');return}try{const x=await loadSalesDocument(kind,id);const isOrder=kind==='pedidos',number=isOrder?x.doc.order_number:x.doc.quote_number;const tableRows=x.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.product_name)}</td><td>${Number(it.quantity).toLocaleString('pt-BR')}</td><td>${money(it.unit_price)}</td><td>${money(pricePerKg(it.unit_price))}</td><td>${money(it.discount_amount)}</td><td>${money(it.subtotal)}</td></tr>`).join('');const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${isOrder?'Pedido':'Orçamento'} ${number} - PCA</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#203247;margin:0}header{border-bottom:3px solid #1769aa;padding-bottom:14px;margin-bottom:20px}h1{font-size:22px;margin:0 0 5px;color:#102a43}header p{margin:0;color:#64788b}h2{font-size:16px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.cell{padding:9px;background:#f3f6fa;border-radius:5px;min-height:46px}.label{display:block;color:#718096;font-size:9px;text-transform:uppercase;margin-bottom:4px}.value{font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border-bottom:1px solid #dce4ec;padding:9px 7px;text-align:left}th{background:#f3f6fa;font-size:9px;text-transform:uppercase;color:#526579}td:nth-child(n+3),th:nth-child(n+3){text-align:right}.totals{text-align:right;margin-top:18px;line-height:1.8}.grand{font-size:18px;font-weight:bold;color:#102a43}.notes{margin-top:22px;padding-top:12px;border-top:1px solid #dce4ec}.footer{margin-top:35px;text-align:center;color:#718096;font-size:10px}@media print{button{display:none}}.merch-photo-meta{margin-top:7px;padding:8px;border-radius:8px;background:#edf5fb;color:#31516c;font-size:11px;line-height:1.55;overflow-wrap:anywhere}.merch-photo-meta a{display:inline-block;margin-top:3px;color:#1769aa;font-weight:700;text-decoration:underline}.merch-photo-meta .error{color:#b42318}
+</style></head><body><header><h1>PCA ASSESSORIA EM VENDAS</h1><p>${isOrder?'PEDIDO DE VENDA':'PROPOSTA COMERCIAL / ORÇAMENTO'} • Nº ${number}</p></header><h2>Dados do cliente</h2><div class="grid"><div class="cell"><span class="label">Cliente / Razão social</span><span class="value">${esc(x.customer.name)}</span></div><div class="cell"><span class="label">CNPJ</span><span class="value">${esc(x.customer.cnpj||'—')}</span></div><div class="cell"><span class="label">Telefone</span><span class="value">${esc(x.customer.phone||'—')}</span></div><div class="cell"><span class="label">Endereço</span><span class="value">${esc([x.customer.address,x.customer.city,x.customer.state].filter(Boolean).join(' - ')||'—')}</span></div></div><h2>Informações do documento</h2><div class="grid"><div class="cell"><span class="label">Emissão</span><span class="value">${dateFmt(String(x.doc.created_at||'').slice(0,10))}</span></div><div class="cell"><span class="label">Vendedor</span><span class="value">${esc(x.seller?.full_name||x.seller?.email||'—')}</span></div>${isOrder?`<div class="cell"><span class="label">Comissão prevista</span><span class="value">${Number(x.doc.commission_rate??1).toFixed(2).replace('.',',')}% • ${money(Number(x.doc.total||0)*Number(x.doc.commission_rate??1)/100)}</span></div>`:''}<div class="cell"><span class="label">Pagamento</span><span class="value">${esc(String(x.doc.payment_method||'').toUpperCase())} • ${Number(x.doc.payment_terms_days||0)} dias</span></div><div class="cell"><span class="label">Previsão de entrega</span><span class="value">${dateFmt(x.doc.delivery_date)}</span></div>${isOrder?`<div class="cell"><span class="label">Pedido de compra</span><span class="value">${esc(x.doc.purchase_order_number||'—')}</span></div>`:`<div class="cell"><span class="label">Validade da proposta</span><span class="value">${dateFmt(x.doc.valid_until)}</span></div>`}</div><h2>Produtos e valores</h2><table><thead><tr><th>#</th><th>Descrição</th><th>Qtd. (fardos)</th><th>Preço do fardo (25 kg)</th><th>Preço por kg</th><th>Desconto</th><th>Subtotal</th></tr></thead><tbody>${tableRows}</tbody></table><div class="totals">Subtotal: ${money(x.doc.subtotal)}<br>Descontos: ${money(x.doc.discount_total)}<br><span class="grand">TOTAL: ${money(x.doc.total)}</span></div>${x.doc.notes?`<div class="notes"><b>Observações:</b><br>${esc(x.doc.notes)}</div>`:''}<div class="footer">PCA ASSESSORIA EM VENDAS • Documento gerado pelo PCA ERP</div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`;w.document.open();w.document.write(html);w.document.close()}catch(e){w.close();alert(e.message||'Não foi possível gerar o documento para impressão.')}};
+
+window.saveDefaultCommissionRate=async()=>{if(!isAdmin())return alert('Somente o Administrador PCA pode alterar a taxa padrão.');const input=$('default_commission_rate'),rate=Number(input?.value);if(!Number.isFinite(rate)||rate<0||rate>100)return alert('Informe uma taxa entre 0 e 100%.');const {error}=await supabase.from('company_settings').update({default_commission_rate:rate,updated_at:new Date().toISOString()}).eq('id',1);if(error)return alert(error.message);defaultCommissionRate=rate;alert('Taxa padrão atualizada. Ela será aplicada aos novos pedidos; pedidos anteriores manterão a taxa já gravada.');await render()};
+window.openForm=openForm;window.editRecord=async(kind,id)=>{const table=kind==='clientes'?'customers':'products';const {data,error}=await supabase.from(table).select('*').eq('id',id).single();if(error)return alert(error.message);await openForm(kind);for(const [k,v] of Object.entries(data)){const el=$('recordform').elements.namedItem(k);if(el)el.value=v??''}$('recordform').dataset.editTable=table;$('recordform').dataset.editId=id;$('modtitle').textContent='Editar '+(kind==='clientes'?'cliente':'produto')};
+window.openInvoiceForOrder=id=>openForm('notas_fiscais',id).catch(e=>alert(e.message||'Não foi possível abrir o registro da NF.'));window.confirmOrder=async id=>{if(!confirm('Confirmar este pedido? Nenhum lançamento financeiro será criado neste momento. A conta a receber e a baixa de estoque serão geradas somente após o registro da NF emitida em Faturamento / Notas fiscais.'))return;const {error}=await supabase.from('orders').update({status:'confirmado'}).eq('id',id);if(error)alert(error.message);else await render()};window.cancelOrder=async id=>{if(!confirm('Cancelar pedido? Se já confirmado, o estoque será estornado.'))return;const {error}=await supabase.from('orders').update({status:'cancelado'}).eq('id',id);if(error)alert(error.message);else await render()};window.payReceivable=async(id,amount,paid)=>{const remaining=Number(amount)-Number(paid);const value=prompt('Informe o valor recebido. Saldo: '+money(remaining),remaining.toFixed(2));if(value===null)return;const n=Number(value.replace(',','.'));if(!n||n<=0)return alert('Valor inválido.');const method=prompt('Forma de pagamento: pix, boleto, transferencia, dinheiro ou cartao','pix');if(!method)return;const {error}=await supabase.from('receivable_payments').insert({receivable_id:id,amount:n,payment_method:method,created_by:session.user.id});if(error)alert(error.message);else await render()};window.toggleUser=async(id,active)=>{if(!confirm(active?'Ativar usuário?':'Bloquear usuário?'))return;const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'set_active',id,active}});if(error)alert(error.message);else if(data?.error)alert(data.error);else await render()};window.exportData=async kind=>{let data=window.reportCache?.[kind];if(!data){const map={orders:'orders',customers:'customers',products:'products',receivables:'receivables'};const r=await supabase.from(map[kind]).select('*');if(r.error)return alert(r.error.message);data=r.data}if(!data.length)return alert('Não há dados para exportar.');const cols=Object.keys(data[0]);const csv=[cols.join(';'),...data.map(row=>cols.map(k=>'"'+String(row[k]??'').replaceAll('"','""')+'"').join(';'))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='pca-'+kind+'.csv';a.click();URL.revokeObjectURL(a.href)};
+(async()=>{const {data:{session:s}}=await supabase.auth.getSession();session=s;if(session){try{await checkUser()}catch(e){show('authscreen');msg('auth_msg',e.message,'error')}}else show('authscreen')})();
+</script></body></html>
