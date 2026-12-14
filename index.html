@@ -207,6 +207,8 @@ body{ overflow-x:hidden; }
 .pca-route-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}.pca-route-metrics>div{padding:10px 12px;border:1px solid #e3eaf1;border-radius:10px;background:#f7f9fc}.pca-route-metrics small,.pca-route-metrics strong{display:block}.pca-route-metrics small{color:var(--muted);font-size:11px}.pca-route-metrics strong{font-size:23px;margin-top:3px}.pca-route-progress{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.pca-today-route progress{width:100%;height:10px;accent-color:var(--green);margin:8px 0 12px}.pca-route-list{display:grid;gap:8px}.pca-route-store{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e3eaf1;border-radius:10px;padding:12px}.pca-route-store-name{min-width:0;overflow-wrap:anywhere}.pca-route-store-name small{display:block;margin-top:4px}.pca-route-store-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:600px){.pca-route-store{align-items:stretch;flex-direction:column;gap:8px}.pca-route-store-actions{justify-content:space-between}.pca-route-store-actions .btn{font-size:12px}.pca-route-metrics>div{padding:8px}.pca-today-route h2{font-size:17px!important}}
 
 #mp_reset_dialog::backdrop{background:#102a4377}
+
+.pca-stockout-check{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #e3eaf1;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap}.pca-stockout-check:has(input:checked){background:#fff3da;color:#8a5800;border-color:#e8bb72}.pca-stockout-check input{width:18px;height:18px;accent-color:#a36a0a;margin:0}
 </style>
 </head>
 <body>
@@ -631,15 +633,16 @@ window.endMerchDay=async(id)=>{if(!confirm('Finalizar seu expediente de hoje?'))
 async function loadMerchTodayRoute(){
  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),d=new Date(date+'T12:00:00Z'),weekday=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getUTCDay()];
  const start=date+'T04:00:00Z',next=new Date(start);next.setUTCDate(next.getUTCDate()+1);const end=next.toISOString();
- const [pr,ar,vr]=await Promise.all([
+ const [pr,ar,vr,sr]=await Promise.all([
   supabase.from('merch_promoters').select('id,name,linked_profile_id').eq('active',true),
   supabase.from('merch_store_assignments').select('id,store_id,promoter_id,weekday,merch_stores(store_name,store_code),merch_promoters(name,linked_profile_id)').eq('active',true).eq('weekday',weekday),
-  supabase.from('merch_visits').select('id,store_id,promoter_id,visited_at,status').gte('visited_at',start).lt('visited_at',end)
+  supabase.from('merch_visits').select('id,store_id,promoter_id,visited_at,status').gte('visited_at',start).lt('visited_at',end),
+  supabase.from('merch_daily_stockouts').select('promoter_id,store_id,stockout,recorded_at').eq('work_date',date)
  ]);
- if(pr.error)throw pr.error;if(ar.error)throw ar.error;if(vr.error)throw vr.error;
+ if(pr.error)throw pr.error;if(ar.error)throw ar.error;if(vr.error)throw vr.error;if(sr.error)throw sr.error;
  const manager=canManageMerch(),promoters=pr.data||[],all=ar.data||[],visits=vr.data||[];
  const linked=promoters.find(p=>p.linked_profile_id===session.user.id)||null;
- return {date,weekday,manager,promoters,linked,assignments:manager?all:all.filter(a=>a.promoter_id===linked?.id),visits};
+ return {date,weekday,manager,promoters,linked,assignments:manager?all:all.filter(a=>a.promoter_id===linked?.id),visits,stockouts:sr.data||[]};
 }
 function merchDailyRouteMarkup(route){
  const manager=route.manager,assignments=route.assignments||[],visits=route.visits||[];
@@ -652,15 +655,18 @@ function merchDailyRouteMarkup(route){
  const sorted=[...assignments].sort((a,b)=>Number(!!completed(a))-Number(!!completed(b))||(manager?String(a.merch_promoters?.name||'').localeCompare(String(b.merch_promoters?.name||''),'pt-BR'):0)||String(a.merch_stores?.store_name||'').localeCompare(String(b.merch_stores?.store_name||''),'pt-BR'));
  body='<div class="pca-route-list">'+sorted.map(a=>{
  const profileId=a.merch_promoters?.linked_profile_id,visit=completed(a);
+ const rupture=(route.stockouts||[]).some(x=>x.promoter_id===profileId&&x.store_id===a.store_id&&x.stockout===true);
+ const ruptureControl=manager?(rupture?'<span class="merch-status pending">Ruptura informada</span>':'<span class="note">Sem ruptura informada</span>'):'<label class="pca-stockout-check"><input type="checkbox" data-route-stockout="'+esc(a.store_id)+'" '+(rupture?'checked':'')+'> Ruptura</label>'; 
  const draft=profileId?visits.find(v=>v.store_id===a.store_id&&v.promoter_id===profileId&&v.status==='rascunho'):null;
  const status=visit?'<span class="merch-status approved">Concluída</span>':(!profileId?'<span class="merch-status pending">Conta não vinculada</span>':(draft?'<span class="merch-status pending">Em rascunho</span>':'<span class="merch-status pending">A visitar</span>'));
  const action=visit?'<button type="button" class="btn light" data-route-view="'+esc(visit.id)+'">Ver registro</button>':manager?'':'<button type="button" class="btn '+(draft?'light':'green')+'" data-route-store="'+esc(a.store_id)+'" data-route-draft="'+esc(draft?.id||'')+'">'+(draft?'Continuar visita':'Registrar visita')+'</button>';
- return '<article class="pca-route-store"><div class="pca-route-store-name"><b>'+esc(a.merch_stores?.store_name||'Loja')+'</b>'+(manager?'<small class="note">Promotor: '+esc(a.merch_promoters?.name||'Não identificado')+'</small>':'')+(a.merch_stores?.store_code?'<small class="note">Loja '+esc(a.merch_stores.store_code)+'</small>':'')+'</div><div class="pca-route-store-actions">'+status+action+'</div></article>';
+ return '<article class="pca-route-store"><div class="pca-route-store-name"><b>'+esc(a.merch_stores?.store_name||'Loja')+'</b>'+(manager?'<small class="note">Promotor: '+esc(a.merch_promoters?.name||'Não identificado')+'</small>':'')+(a.merch_stores?.store_code?'<small class="note">Loja '+esc(a.merch_stores.store_code)+'</small>':'')+'</div><div class="pca-route-store-actions">'+status+ruptureControl+action+'</div></article>';
  }).join('')+'</div>';
  }
- return '<section class="panel pca-today-route" style="margin:0 0 16px"><div class="right" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><h2 style="margin:0 0 4px;font-size:19px">'+(manager?'Lojas da equipe para visitar hoje':'Minhas lojas para visitar hoje')+'</h2><p class="note" style="margin:0">'+dateFmt(route.date)+' • '+esc(route.weekday)+'</p></div><button type="button" class="btn light" data-route-refresh>Atualizar roteiro</button></div><div class="pca-route-metrics"><div><small>Previstas</small><strong>'+total+'</strong></div><div><small>Pendentes</small><strong>'+pending+'</strong></div><div><small>Concluídas</small><strong>'+done+'</strong></div></div><div class="pca-route-progress"><span>'+done+' de '+total+' concluídas</span><b>'+percent+'%</b></div><progress aria-label="Progresso das visitas de hoje" max="100" value="'+percent+'"></progress>'+body+'</section>';
+ return '<section class="panel pca-today-route" style="margin:0 0 16px"><div class="right" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><h2 style="margin:0 0 4px;font-size:19px">'+(manager?'Lojas da equipe para visitar hoje':'Minhas lojas para visitar hoje')+'</h2><p class="note" style="margin:0">'+dateFmt(route.date)+' • '+esc(route.weekday)+'</p></div><button type="button" class="btn light" data-route-refresh>Atualizar roteiro</button></div><div class="pca-route-metrics"><div><small>Previstas</small><strong>'+total+'</strong></div><div><small>Pendentes</small><strong>'+pending+'</strong></div><div><small>Concluídas</small><strong>'+done+'</strong></div></div><div class="pca-route-progress"><span>'+done+' de '+total+' concluídas</span><b>'+percent+'%</b></div><progress aria-label="Progresso das visitas de hoje" max="100" value="'+percent+'"></progress><p class="note" style="margin:4px 0 12px">Marque Ruptura para informar falta de produto na loja, sem necessidade de foto. O registro da visita continua separado.</p>'+body+'</section>';
 }
 function wireMerchDailyRouteButtons(container){
+ container.querySelectorAll('[data-route-stockout]').forEach(b=>b.addEventListener('change',async()=>{const checked=b.checked;b.disabled=true;try{const {error}=await supabase.rpc('pca_set_merch_stockout',{p_store:b.dataset.routeStockout,p_stockout:checked});if(error)throw error;}catch(e){b.checked=!checked;alert(e.message||'Não foi possível salvar a ruptura.')}finally{b.disabled=false}}));
  container.querySelectorAll('[data-route-refresh]').forEach(b=>b.addEventListener('click',()=>go(page)));
  container.querySelectorAll('[data-route-store]').forEach(b=>b.addEventListener('click',()=>window.openMerchVisitEditor(b.dataset.routeDraft||null,b.dataset.routeStore)));
  container.querySelectorAll('[data-route-view]').forEach(b=>b.addEventListener('click',()=>window.viewMerchVisit(b.dataset.routeView)));
