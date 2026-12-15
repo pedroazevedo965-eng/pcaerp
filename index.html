@@ -240,7 +240,7 @@ body{ overflow-x:hidden; }
 <dialog id="pca_password_dialog" aria-labelledby="pca_password_title" style="border:0;border-radius:16px;padding:22px;width:min(420px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:var(--ink);box-shadow:0 20px 80px #102a4355"><form id="pca_password_form"><div class="right" style="justify-content:space-between;align-items:center"><h2 id="pca_password_title" style="margin:0">Alterar senha</h2><button type="button" class="btn light" id="pca_password_close">Fechar</button></div><p class="note">Altere a senha da sua própria conta. A mesma senha vale para todos os sistemas liberados.</p><div class="field"><label for="pca_password_current">Senha atual</label><input id="pca_password_current" type="password" autocomplete="current-password" required></div><div class="field"><label for="pca_password_new">Nova senha (mínimo de 10 caracteres)</label><input id="pca_password_new" type="password" autocomplete="new-password" minlength="10" required></div><div class="field"><label for="pca_password_confirm">Confirmar nova senha</label><input id="pca_password_confirm" type="password" autocomplete="new-password" minlength="10" required></div><label style="display:flex;gap:8px;align-items:center"><input id="pca_password_show" type="checkbox"> Mostrar senhas</label><p id="pca_password_msg" role="status" aria-live="polite"></p><button id="pca_password_save" class="btn green block" type="submit">Salvar nova senha</button></form></dialog>
 <dialog id="mp_reset_dialog" aria-labelledby="mp_reset_title" style="border:0;border-radius:16px;padding:22px;width:min(420px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:var(--ink);box-shadow:0 20px 80px #102a4355"><form id="mp_reset_form"><h2 id="mp_reset_title">Alterar senha do promotor</h2><p id="mp_reset_name"></p><p class="note">A senha anterior será substituída. Informe a nova senha ao promotor por um canal seguro.</p><div class="field"><label for="mp_reset_password">Nova senha</label><input id="mp_reset_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div><div class="field"><label for="mp_reset_confirm">Confirmar nova senha</label><input id="mp_reset_confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div><div id="mp_reset_msg" role="status" aria-live="polite"></div><div class="actions"><button type="button" class="btn light" id="mp_reset_close">Fechar</button><button type="submit" class="btn green" id="mp_reset_save">Salvar nova senha</button></div></form></dialog>
 <dialog id="mr_schedule_dialog" style="border:0;border-radius:16px;padding:20px;width:min(480px,calc(100% - 32px));max-height:90dvh;overflow:auto"><form id="mr_schedule_form"><h2 id="mr_schedule_title">Editar roteiro</h2><div class="field"><label for="mr_schedule_store">Loja</label><select id="mr_schedule_store" required></select></div><div class="field"><label for="mr_schedule_promoter">Promotor</label><select id="mr_schedule_promoter" required></select></div><div class="field"><label for="mr_schedule_day">Dia da semana</label><select id="mr_schedule_day" required></select></div><div id="mr_schedule_msg" role="status"></div><div class="actions"><button class="btn light" type="button" id="mr_schedule_close">Cancelar</button><button class="btn green" type="submit" id="mr_schedule_save">Salvar roteiro</button></div></form></dialog>
-<dialog id="mp_bulk_route" aria-labelledby="mp_bulk_title" style="border:0;border-radius:16px;padding:20px;width:min(580px,calc(100% - 24px));max-height:90dvh;overflow:auto"><h2 id="mp_bulk_title">Vincular roteiro</h2><p id="mp_bulk_name" class="note"></p><form id="mp_bulk_form"><div id="mp_bulk_account_wrap" hidden><div class="field"><label for="mp_bulk_roster">Roteiro existente sem conta vinculada</label><select id="mp_bulk_roster"></select></div><p class="note">Associe a conta ao roteiro existente. As lojas já previstas para esse roteiro serão mantidas.</p></div><div id="mp_bulk_stores_wrap"><div class="field"><label>Dias da semana</label><div id="mp_bulk_days" style="display:flex;flex-wrap:wrap;gap:12px"></div></div><div class="field"><label for="mp_bulk_search">Pesquisar lojas</label><input id="mp_bulk_search" placeholder="Digite o nome ou código da loja"><div id="mp_bulk_stores" style="max-height:260px;overflow:auto;border:1px solid #d6e0ea;border-radius:8px;padding:10px"></div></div><p id="mp_bulk_count" class="note"></p><p class="note">Cada loja selecionada será vinculada a todos os dias selecionados. Vínculos existentes são mantidos.</p></div><p id="mp_bulk_msg" role="status" aria-live="polite"></p><div class="actions"><button type="button" class="btn light" id="mp_bulk_close">Fechar</button><button type="submit" class="btn green" id="mp_bulk_save">Salvar vínculos</button></div></form></dialog>
+<dialog id="mp_bulk_route" aria-labelledby="mp_bulk_title" style="border:0;border-radius:16px;padding:20px;width:min(580px,calc(100% - 24px));max-height:90dvh;overflow:auto"><h2 id="mp_bulk_title">Vincular roteiro</h2><p id="mp_bulk_name" class="note"></p><form id="mp_bulk_form"><div id="mp_bulk_account_wrap" hidden><div class="field"><label for="mp_bulk_roster">Associar ao nome do roteiro</label><select id="mp_bulk_roster"></select></div><p class="note">Selecione um roteiro já cadastrado, com suas lojas e dias. Se a conta já tiver roteiro, o anterior ficará disponível para outra associação.</p></div><div id="mp_bulk_stores_wrap"><div class="field"><label>Dias da semana</label><div id="mp_bulk_days" style="display:flex;flex-wrap:wrap;gap:12px"></div></div><div class="field"><label for="mp_bulk_search">Pesquisar lojas</label><input id="mp_bulk_search" placeholder="Digite o nome ou código da loja"><div id="mp_bulk_stores" style="max-height:260px;overflow:auto;border:1px solid #d6e0ea;border-radius:8px;padding:10px"></div></div><p id="mp_bulk_count" class="note"></p><p class="note">Cada loja selecionada será vinculada a todos os dias selecionados. Vínculos existentes são mantidos.</p></div><p id="mp_bulk_msg" role="status" aria-live="polite"></p><div class="actions"><button type="button" class="btn light" id="mp_bulk_close">Fechar</button><button type="submit" class="btn green" id="mp_bulk_save">Salvar vínculos</button></div></form></dialog>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import * as XLSX from 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs';
@@ -770,6 +770,36 @@ async function saveMerchPasswordReset(){
 }
 $('mp_reset_form').onsubmit=e=>{e.preventDefault();saveMerchPasswordReset()};
 
+
+async function loadMerchAssociationCatalog(users){
+ const [rr,ar]=await Promise.all([
+ supabase.from('merch_promoters').select('id,name,linked_profile_id,active,source').order('name'),
+ supabase.from('merch_store_assignments').select('id,promoter_id,merch_stores!inner(active)').eq('active',true).eq('merch_stores.active',true).limit(10000)
+ ]);
+ if(rr.error)throw rr.error;if(ar.error)throw ar.error;
+ const counts=new Map();for(const a of ar.data||[])counts.set(a.promoter_id,(counts.get(a.promoter_id)||0)+1);
+ const accounts=new Map(users.map(u=>[u.id,u]));
+ return (rr.data||[]).map(r=>({...r,route_count:counts.get(r.id)||0,recoverable:(!r.active&&(counts.get(r.id)||0)>0)||(r.active&&!!r.linked_profile_id&&accounts.get(r.linked_profile_id)?.active===false)}));
+}
+function merchAssociationOptions(roster){
+ return roster.filter(r=>(r.active&&!r.linked_profile_id)||r.recoverable);
+}
+function merchAssociationLabel(r){return r.name+' • '+r.route_count+' vínculo(s)'+(r.recoverable?' (recuperar roteiro)':'')}
+async function releaseMerchAssociation(r,restore=false){
+ if(!canManageMerch())throw Error('Acesso restrito à gerência.');
+ if(r.linked_profile_id)await guardMerchScheduleDay(r.id,null);
+ let q=supabase.from('merch_promoters').update({linked_profile_id:null,active:true,updated_at:new Date().toISOString()}).eq('id',r.id).eq('active',r.active);
+ q=r.linked_profile_id?q.eq('linked_profile_id',r.linked_profile_id):q.is('linked_profile_id',null);
+ const {data,error}=await q.select('id').single();if(error||!data)throw error||Error('O roteiro foi alterado. Atualize a página.');
+}
+async function prepareMerchAssociation(r){
+ if(!r)throw Error('Selecione um roteiro disponível.');
+ if(r.recoverable){
+ if(!confirm('Recuperar o roteiro de '+r.name+' e disponibilizá-lo para associação? As lojas, dias e o histórico anterior serão mantidos.'))throw Error('Operação cancelada.');
+ await releaseMerchAssociation(r,true);
+ }else if(!r.active||r.linked_profile_id)throw Error('Roteiro indisponível. Atualize a página.');
+}
+
 let merchBulkRouteState=null,merchBulkBusy=false;
 function merchBulkCount(){const s=merchBulkRouteState;if(!s||s.mode!=='stores')return;const n=s.storesSelected.size,d=s.daysSelected.size;$('mp_bulk_count').textContent=n+' loja(s) × '+d+' dia(s) = '+(n*d)+' vínculo(s) possíveis.'}
 function renderMerchBulkStores(){const s=merchBulkRouteState;if(!s||s.mode!=='stores')return;const q=$('mp_bulk_search').value.toLocaleLowerCase('pt-BR').trim();$('mp_bulk_stores').innerHTML=s.stores.filter(x=>[x.store_name,x.store_code].join(' ').toLocaleLowerCase('pt-BR').includes(q)).map(x=>'<label style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #edf3f8"><input type="checkbox" data-bulk-store="'+esc(x.id)+'" '+(s.storesSelected.has(x.id)?'checked':'')+'> '+esc(x.store_name)+(x.store_code?' • '+esc(x.store_code):'')+'</label>').join('')||'<p class="note">Nenhuma loja encontrada.</p>';document.querySelectorAll('[data-bulk-store]').forEach(b=>b.onchange=()=>{if(b.checked)s.storesSelected.add(b.dataset.bulkStore);else s.storesSelected.delete(b.dataset.bulkStore);merchBulkCount()});merchBulkCount()}
@@ -783,10 +813,15 @@ async function openMerchBulkRoute(roster){
  }catch(e){alert(e.message||'Não foi possível carregar as lojas.')}
 }
 function openMerchUserRoute(u,roster){
- if(!canManageMerch())return;const linked=roster.find(r=>r.active&&r.linked_profile_id===u.id);if(linked)return openMerchBulkRoute(linked);
- const options=roster.filter(r=>r.active&&!r.linked_profile_id);merchBulkRouteState={mode:'account',user:u,roster:options};
- $('mp_bulk_title').textContent='Vincular roteiro à conta';$('mp_bulk_name').textContent=u.full_name||u.email;
- $('mp_bulk_account_wrap').hidden=false;$('mp_bulk_stores_wrap').hidden=true;$('mp_bulk_roster').innerHTML='<option value="">Selecione o roteiro</option>'+options.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');$('mp_bulk_save').textContent='Vincular conta ao roteiro';$('mp_bulk_save').disabled=!options.length;msg('mp_bulk_msg',options.length?'':'Não há roteiro ativo sem conta vinculada.','note');$('mp_bulk_route').showModal();
+ if(!canManageMerch())return;
+ const linked=roster.find(r=>r.active&&r.linked_profile_id===u.id);
+ const options=merchAssociationOptions(roster).filter(r=>r.id!==linked?.id);
+ merchBulkRouteState={mode:'account',user:u,roster:options,current:linked};
+ $('mp_bulk_title').textContent='Associar roteiro';$('mp_bulk_name').textContent=(u.full_name||u.email)+(linked?' • Roteiro atual: '+linked.name:'');
+ $('mp_bulk_account_wrap').hidden=false;$('mp_bulk_stores_wrap').hidden=true;
+ $('mp_bulk_roster').innerHTML='<option value="">Selecione o roteiro disponível</option>'+options.map(x=>'<option value="'+esc(x.id)+'">'+esc(merchAssociationLabel(x))+'</option>').join('');
+ $('mp_bulk_save').textContent='Associar roteiro';$('mp_bulk_save').disabled=!options.length;
+ msg('mp_bulk_msg',options.length?options.length+' roteiro(s) disponível(is).':'Nenhum roteiro disponível para associação.','note');$('mp_bulk_route').showModal();
 }
 $('mp_bulk_search').oninput=renderMerchBulkStores;
 $('mp_bulk_close').onclick=()=>{if(!merchBulkBusy)$('mp_bulk_route').close()};
@@ -797,8 +832,20 @@ $('mp_bulk_form').onsubmit=async e=>{
  merchBulkBusy=true;$('mp_bulk_save').disabled=true;$('mp_bulk_close').disabled=true;msg('mp_bulk_msg','Salvando...','note');
  try{
  if(s.mode==='account'){
- const id=$('mp_bulk_roster').value;if(!s.roster.some(r=>r.id===id))throw Error('Selecione um roteiro.');
- const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'link_roster',roster_promoter_id:id,profile_id:s.user.id}});if(error)throw error;if(!data?.success)throw Error(data?.error||'Não foi possível vincular o roteiro.');$('mp_bulk_route').close();await render();alert('Conta vinculada ao roteiro.');return;
+ const id=$('mp_bulk_roster').value,target=s.roster.find(r=>r.id===id);if(!target)throw Error('Selecione um roteiro.');
+ if(s.current&&!confirm('Trocar o roteiro de '+(s.user.full_name||s.user.email)+'? O roteiro '+s.current.name+' ficará disponível.'))return;
+ if(s.current)await guardMerchScheduleDay(s.current.id,null);
+ const {data:day,error:dayErr}=await supabase.from('merch_attendance').select('id').eq('promoter_id',s.user.id).eq('work_date',merchDayDate()).is('check_out_at',null).maybeSingle();if(dayErr)throw dayErr;if(day)throw Error('O promotor está com expediente aberto. Finalize a jornada antes de trocar o roteiro.');
+ await prepareMerchAssociation(target);
+ let released=false;
+ try{
+ if(s.current){await releaseMerchAssociation(s.current);released=true;}
+ const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'link_roster',roster_promoter_id:id,profile_id:s.user.id}});if(error){let detail=error.message;try{detail=(await error.context?.json())?.error||detail}catch{}throw Error(detail)}if(!data?.success)throw Error(data?.error||'Não foi possível vincular o roteiro.');
+ }catch(e){
+ if(released){const {data:back,error:be}=await supabase.from('merch_promoters').update({linked_profile_id:s.user.id,updated_at:new Date().toISOString()}).eq('id',s.current.id).is('linked_profile_id',null).select('id').maybeSingle();if(be||!back)throw Error('Não foi possível restaurar o vínculo anterior. Atualize a página e confira os roteiros. '+e.message)}
+ throw e;
+ }
+ $('mp_bulk_route').close();await render();alert('Roteiro associado com sucesso.');return;
  }
  const stores=[...s.storesSelected],days=[...s.daysSelected];if(!stores.length||!days.length)throw Error('Selecione pelo menos uma loja e um dia.');
  for(const day of days)await guardMerchScheduleDay(s.roster.id,day);
@@ -814,11 +861,13 @@ async function renderMerchPromoters(container){
  if(!canManageMerch())throw new Error('Somente a gerência Merchan ou o Administrador PCA pode cadastrar promotores.');
  const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'list_promoters'}});
  if(error)throw error;if(data?.error)throw new Error(data.error);
- const users=data?.users||[],roster=data?.roster||[],admin=isAdmin();
+ const users=data?.users||[],admin=isAdmin();
+ const roster=await loadMerchAssociationCatalog(users),available=merchAssociationOptions(roster);
+ window.merchAssociationCatalog=roster;
  const passwordManager=canResetMerchPassword();
  const resettable=u=>u.active&&u.id!==session.user.id&&u.role==='vendedor'&&u.access?.access_merch===true&&u.access?.access_sales===false&&u.access?.merch_role==='promotor';
  const routeOptions='<option value="">Criar novo nome no roteiro usando o nome completo</option>'+
-  roster.filter(r=>r.active&&!r.linked_profile_id).map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('');
+  available.map(r=>'<option value="'+esc(r.id)+'">'+esc(merchAssociationLabel(r))+'</option>').join('');
  const roleOptions='<option value="vendedor">Vendedor</option><option value="gerente">Gerente</option><option value="supervisor">Supervisor</option><option value="financeiro">Financeiro</option><option value="estoque">Estoque</option><option value="administrador">Administrador</option>';
  const userRows=users.map(u=>{
   const access=u.access||{},modules=[];
@@ -826,16 +875,16 @@ async function renderMerchPromoters(container){
   if(access.access_sales)modules.push('Vendas');
   const profileLabel=access.access_merch?(access.merch_role==='gerencia'?'Gerência Merchan':'Promotor'):'—';
   const salesLabel=access.access_sales?({administrador:'Administrador',gerente:'Gerente',supervisor:'Supervisor',vendedor:'Vendedor',financeiro:'Financeiro',estoque:'Estoque'}[u.role]||u.role):'—';
-  return '<tr><td><b>'+esc(u.full_name||'—')+'</b><small class="note" style="display:block">'+esc(u.email||'')+'</small></td><td>'+esc(modules.join(' + ')||'Sem módulo liberado')+'</td><td>'+esc(profileLabel)+'</td><td>'+esc(salesLabel)+'</td><td>'+esc(u.roster_name||'Sem vínculo no roteiro')+'</td><td>'+(u.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Bloqueado</span>')+'</td>'+(passwordManager?'<td>'+(resettable(u)?'<button type="button" class="btn light" data-reset-promoter="'+esc(u.id)+'">Alterar senha</button>':'—')+'</td>':'')+'<td>'+(u.active&&access.access_merch&&access.merch_role==='promotor'?'<button type="button" class="btn green" data-user-link-route="'+esc(u.id)+'">Vincular roteiro</button>':'—')+'</td></tr>';
+  return '<tr><td><b>'+esc(u.full_name||'—')+'</b><small class="note" style="display:block">'+esc(u.email||'')+'</small></td><td>'+esc(modules.join(' + ')||'Sem módulo liberado')+'</td><td>'+esc(profileLabel)+'</td><td>'+esc(salesLabel)+'</td><td>'+esc(u.roster_name||'Sem vínculo no roteiro')+'</td><td>'+(u.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Bloqueado</span>')+'</td>'+(passwordManager?'<td>'+(resettable(u)?'<button type="button" class="btn light" data-reset-promoter="'+esc(u.id)+'">Alterar senha</button>':'—')+'</td>':'')+'<td>'+(u.active&&access.access_merch&&access.merch_role==='promotor'?'<button type="button" class="btn green" data-user-link-route="'+esc(u.id)+'">Associar roteiro</button>':'—')+'</td></tr>';
  }).join('');
- const eligiblePromoters=users.filter(u=>u.active&&u.access?.access_merch&&u.access?.merch_role==='promotor');
- const routeRows=roster.map(r=>{
+ const eligiblePromoters=users.filter(u=>u.active&&u.access?.access_merch&&u.access?.merch_role==='promotor'&&!roster.some(r=>r.active&&r.linked_profile_id===u.id));
+ const routeRows=roster.filter(r=>r.active||r.recoverable).map(r=>{
   const linked=users.find(u=>u.id===r.linked_profile_id);
-  const accountCell=r.linked_profile_id
+  const accountCell=r.recoverable?'<span class="merch-status pending">Disponível para recuperação</span>':r.linked_profile_id
    ?'<span class="merch-status approved">'+esc(linked?.full_name||'Conta vinculada')+'</span>'
    :'<select id="mp_roster_user_'+r.id+'" style="min-width:190px;padding:8px;border:1px solid #d6e0ea;border-radius:8px"><option value="">Selecione um promotor</option>'+eligiblePromoters.map(u=>'<option value="'+u.id+'">'+esc(u.full_name||u.email)+'</option>').join('')+'</select>';
-  const action=(r.linked_profile_id?'':'<button class="btn light" data-link-roster="'+r.id+'">Vincular conta</button>')+' <button class="btn green" data-roster-link="'+esc(r.id)+'">Vincular roteiro</button> <button class="btn light" data-roster-edit="'+esc(r.id)+'">Editar roteiro</button> <button class="btn danger" data-roster-archive="'+esc(r.id)+'">Excluir cadastro</button>';
-  return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+accountCell+'</td><td>'+esc(r.source||'manual')+'</td><td>'+(r.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Inativo</span>')+'</td><td>'+action+'</td></tr>';
+  const action=r.recoverable?'<button class="btn green" data-recover-roster="'+esc(r.id)+'">Recuperar roteiro</button>':(r.linked_profile_id?'<button class="btn danger" data-roster-archive="'+esc(r.id)+'">Excluir vínculo / liberar roteiro</button>':'<button class="btn light" data-link-roster="'+esc(r.id)+'">Vincular conta</button>')+' <button class="btn light" data-roster-link="'+esc(r.id)+'">Adicionar lojas</button> <button class="btn light" data-roster-edit="'+esc(r.id)+'">Editar roteiro</button>';
+  return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+accountCell+'</td><td>'+esc(r.source||'manual')+'</td><td>'+(r.recoverable?'<span class="merch-status pending">Recuperável</span>':r.linked_profile_id?'<span class="merch-status approved">Associado</span>':'<span class="merch-status approved">Disponível</span>')+'</td><td>'+action+'</td></tr>';
  }).join('');
  const moduleSelector=admin
   ?'<div class="field" style="grid-column:1/-1"><label>Módulos que o usuário poderá acessar *</label><div class="right" style="justify-content:flex-start;gap:18px;flex-wrap:wrap"><label><input id="mp_access_merch" type="checkbox" checked> Merchan</label><label><input id="mp_access_sales" type="checkbox"> Vendas</label></div><small class="note">É possível liberar um ou os dois módulos. O perfil define as funções disponíveis dentro de cada módulo.</small></div>'
@@ -846,10 +895,10 @@ async function renderMerchPromoters(container){
  const merchRoleField=admin
   ?'<div class="field" id="mp_merch_role_wrap"><label>Perfil no módulo Merchan</label><select id="mp_merch_role"><option value="promotor">Promotor</option><option value="gerencia">Gerência Merchan</option></select></div>'
   :'<div class="field" id="mp_merch_role_wrap"><label>Perfil no módulo Merchan</label><select id="mp_merch_role" disabled><option value="promotor" selected>Promotor</option></select></div>';
- const rosterField='<div class="field" id="mp_roster_wrap"><label>Associar ao nome do roteiro</label><select id="mp_roster_id">'+routeOptions+'</select><small class="note">Selecione um nome que já veio da planilha de roteiro. Se não selecionar, será criado um novo nome com o nome completo informado.</small></div>';
+ const rosterField='<div class="field" id="mp_roster_wrap"><label>Associar ao nome do roteiro</label><select id="mp_roster_id">'+routeOptions+'</select><small class="note">Selecione um roteiro disponível para manter as lojas e dias já cadastrados. Se não selecionar, será criado um novo nome. Roteiros arquivados com lojas podem ser recuperados.</small></div>';
  const form='<div class="panel" style="margin:14px 0"><h3>Novo cadastro de promotor / usuário</h3><p class="note">Crie o login e classifique o perfil e os módulos liberados. O promotor ficará associado ao nome do roteiro selecionado e verá as lojas vinculadas a ele.</p><form id="merch-account-form" onsubmit="event.preventDefault();createMerchAccount()"><div class="formgrid"><div class="field"><label>Nome completo *</label><input id="mp_full_name" required maxlength="120" placeholder="Nome do colaborador"></div><div class="field"><label>E-mail de acesso *</label><input id="mp_email" type="email" required maxlength="180" placeholder="nome@empresa.com"></div><div class="field"><label>Telefone</label><input id="mp_phone" type="tel" maxlength="30" placeholder="(00) 00000-0000"></div><div class="field"><label>Senha inicial *</label><input id="mp_password" type="password" required minlength="10" autocomplete="new-password" placeholder="Mínimo de 10 caracteres"></div>'+moduleSelector+salesRoleField+merchRoleField+rosterField+'</div><div id="mp_msg" class="note" style="margin-top:8px"></div><div class="actions"><button type="submit" class="btn green" id="mp_create_btn">Cadastrar e liberar acesso</button></div></form></div>';
  container.innerHTML=heading('Cadastro de promotores','Cadastre os usuários, escolha o perfil de cada módulo e defina se terão acesso ao Merchan, Vendas ou aos dois.')+
-  '<div class="cards">'+metric('Contas listadas',users.length,'Usuários conforme a permissão de consulta')+metric('Com acesso ao Merchan',users.filter(u=>u.access?.access_merch).length,'Promotores e gerência')+metric('Com acesso a Vendas',users.filter(u=>u.access?.access_sales).length,'Perfis do ERP')+metric('Nomes no roteiro',roster.length,'Inclui nomes importados e manuais')+'</div>'+
+  '<div class="cards">'+metric('Contas listadas',users.length,'Usuários conforme a permissão de consulta')+metric('Com acesso ao Merchan',users.filter(u=>u.access?.access_merch).length,'Promotores e gerência')+metric('Com acesso a Vendas',users.filter(u=>u.access?.access_sales).length,'Perfis do ERP')+metric('Roteiros disponíveis',available.length,'Livres ou recuperáveis')+'</div>'+
   form+
   '<div class="panel" style="margin-top:14px"><h3>Usuários e permissões</h3><p class="note">Confira os módulos e perfis liberados para cada conta. A alteração de permissões de Vendas permanece exclusiva do Administrador PCA.</p><div class="tablewrap"><table><thead><tr><th>Usuário</th><th>Módulos liberados</th><th>Perfil Merchan</th><th>Perfil Vendas</th><th>Nome no roteiro</th><th>Status</th>'+(passwordManager?'<th>Senha</th>':'')+'<th>Roteiro</th></tr></thead><tbody>'+userRows+'</tbody></table></div></div>'+
   '<div class="panel" style="margin-top:14px"><h3>Nomes cadastrados no roteiro</h3><p class="note">Nomes importados pela aba Roteiro por Promotor e nomes cadastrados manualmente. Um nome vinculado a uma conta libera a agenda individual do colaborador.</p><div class="tablewrap"><table><thead><tr><th>Nome do roteiro</th><th>Conta vinculada</th><th>Origem</th><th>Status</th><th>Ação</th></tr></thead><tbody>'+routeRows+'</tbody></table></div></div>';
@@ -861,6 +910,7 @@ async function renderMerchPromoters(container){
  container.querySelectorAll('[data-roster-link]').forEach(b=>b.onclick=()=>{const r=roster.find(x=>x.id===b.dataset.rosterLink);if(r)openMerchBulkRoute(r)});
  container.querySelectorAll('[data-user-link-route]').forEach(b=>b.onclick=()=>{const u=users.find(x=>x.id===b.dataset.userLinkRoute);if(u)openMerchUserRoute(u,roster)});
  container.querySelectorAll('[data-roster-edit]').forEach(b=>b.onclick=()=>{window.merchRoutePromoterFilter=b.dataset.rosterEdit;go('merch_stores')});
+ container.querySelectorAll('[data-recover-roster]').forEach(b=>b.onclick=async()=>{const r=roster.find(x=>x.id===b.dataset.recoverRoster);if(!r)return;try{await prepareMerchAssociation(r);await render();alert('Roteiro recuperado e disponível para associação.')}catch(e){alert(e.message)}});
  container.querySelectorAll('[data-roster-archive]').forEach(b=>b.onclick=()=>archiveMerchRoster(b.dataset.rosterArchive));
  container.querySelectorAll('[data-link-roster]').forEach(b=>b.addEventListener('click',()=>window.linkMerchRosterUser(b.dataset.linkRoster)));
 }
@@ -888,6 +938,7 @@ window.createMerchAccount=async()=>{
  if(button)button.disabled=true;
  message.className='note';message.textContent='Criando usuário e configurando permissões...';
  try{
+  if(roster_promoter_id){const selected=merchAssociationOptions(window.merchAssociationCatalog||[]).find(r=>r.id===roster_promoter_id);await prepareMerchAssociation(selected);}
   const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{
    action:'create_member',full_name,email,phone,password,
    access_merch,access_sales,merch_role,profile_role,roster_promoter_id
@@ -952,8 +1003,9 @@ async function archiveMerchStore(id){
  try{for(const a of window.merchScheduleData.assignments.filter(x=>x.store_id===id))await guardMerchScheduleDay(a.promoter_id,a.weekday);const {data,error}=await supabase.from('merch_stores').update({active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('active',true).select('id').single();if(error||!data)throw error||Error('Loja não encontrada');await render()}catch(e){alert(e.message)}
 }
 async function archiveMerchRoster(id){
- if(!canManageMerch()||!confirm('Excluir este cadastro do roteiro ativo? Visitas e jornadas anteriores serão preservadas. A conta de login não será excluída.'))return;
- try{await guardMerchScheduleDay(id,null);const {data,error}=await supabase.from('merch_promoters').update({active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('active',true).select('id').single();if(error||!data)throw error||Error('Cadastro não encontrado');await render()}catch(e){alert(e.message)}
+ if(!canManageMerch())return;const r=(window.merchAssociationCatalog||[]).find(x=>x.id===id);if(!r||!r.linked_profile_id)return;
+ if(!confirm('Liberar o roteiro de '+r.name+' para outra conta? As lojas, dias e histórico serão preservados. O login atual não será bloqueado por esta ação.'))return;
+ try{await releaseMerchAssociation(r);await render();alert('Roteiro liberado e disponível para associação.')}catch(e){alert(e.message)}
 }
 async function renderMerchStores(container){
  const manager=canManageMerch();
@@ -1183,14 +1235,14 @@ async function renderMerchReports(c){
  const done=planned.filter(id=>completedMap.get((at?.promoter_id||pr.linked_profile_id)+'|'+date)?.has(id)).length,ex=exceptionMap.get(at?.id),closed=!!(at?.check_in_at&&at?.check_out_at);
  const eligible=closed&&(!!ex||(snapshot&&planned.length>0&&done===planned.length));
  const status=eligible?(ex?'Validada pelo gestor':'Elegível'):closed?(snapshot?'Pendente de validação':'Histórico a conferir'):at?'Jornada aberta':'Não iniciada';
- rows.push({name:pr.name,date,start:time(at?.check_in_at),end:time(at?.check_out_at),duration:closed?attendanceWorked(at.check_in_at,at.check_out_at):'—',planned:planned.length,done,route:!planned.length?'Sem roteiro':done===planned.length?'Concluído':'Pendente',source:snapshot?'Roteiro da jornada':'Roteiro atual (referência)',status,value:eligible?Number(ex?.daily_rate||60):0,reason:ex?.reason||'',manager:ex?.profiles?.full_name||'',approval:ex?.approved_at?new Date(ex.approved_at).toLocaleString('pt-BR',{timeZone:'America/Manaus'}):'',id:at&&!eligible?at.id:null,open:!!at&&!closed});
+ rows.push({name:at?.profiles?.full_name||at?.profiles?.email||pr.name,date,start:time(at?.check_in_at),end:time(at?.check_out_at),duration:closed?attendanceWorked(at.check_in_at,at.check_out_at):'—',planned:planned.length,done,route:!planned.length?'Sem roteiro':done===planned.length?'Concluído':'Pendente',source:snapshot?'Roteiro da jornada':'Roteiro atual (referência)',status,value:eligible?Number(ex?.daily_rate||60):0,reason:ex?.reason||'',manager:ex?.profiles?.full_name||'',approval:ex?.approved_at?new Date(ex.approved_at).toLocaleString('pt-BR',{timeZone:'America/Manaus'}):'',id:at&&!eligible?at.id:null,open:!!at&&!closed});
  };
  for(let d=new Date(from+'T12:00:00Z');d<=new Date(to+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1)){
  const date=d.toISOString().slice(0,10);
- for(const pr of p){const planned=[...new Set(s.filter(x=>x.promoter_id===pr.id&&x.weekday===days[d.getUTCDay()]).map(x=>x.store_id))],at=a.find(x=>x.promoter_id===pr.linked_profile_id&&x.work_date===date);if(!at&&(!planned.length||!pr.active))continue;add(pr,date,at,planned)}
+ for(const pr of p){const planned=[...new Set(s.filter(x=>x.promoter_id===pr.id&&x.weekday===days[d.getUTCDay()]).map(x=>x.store_id))],at=a.find(x=>x.promoter_id===pr.linked_profile_id&&x.work_date===date);if(!at&&(!planned.length||!pr.active||!pr.linked_profile_id))continue;add(pr,date,at,planned)}
  }
  // Preserve records of previously linked promoters even after changes to the roster.
- for(const at of a){if(seen.has(at.id)||!Array.isArray(at.planned_store_ids)||!at.planned_store_ids.length)continue;add({name:at.profiles?.full_name||at.profiles?.email||'Promotor',linked_profile_id:at.promoter_id},at.work_date,at,[])}
+ for(const at of a){if(seen.has(at.id))continue;add({name:at.profiles?.full_name||at.profiles?.email||'Promotor',linked_profile_id:at.promoter_id},at.work_date,at,[])}
  const names=[...new Set(rows.map(r=>r.name))].sort((x,y)=>x.localeCompare(y,'pt-BR'));$('mr_who').innerHTML='<option value="">Todos</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');$('mr_who').value=who;
  const filtered=rows.filter(r=>!who||r.name===who).sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')||x.date.localeCompare(y.date));window.mrRows=filtered;
  const summary=new Map();for(const r of filtered){if(!summary.has(r.name))summary.set(r.name,{name:r.name,days:0,total:0});const t=summary.get(r.name);if(r.value>0)t.days++;t.total+=r.value}window.mrSummary=[...summary.values()];
