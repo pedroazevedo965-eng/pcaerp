@@ -877,13 +877,12 @@ async function renderMerchPromoters(container){
   const salesLabel=access.access_sales?({administrador:'Administrador',gerente:'Gerente',supervisor:'Supervisor',vendedor:'Vendedor',financeiro:'Financeiro',estoque:'Estoque'}[u.role]||u.role):'—';
   return '<tr><td><b>'+esc(u.full_name||'—')+'</b><small class="note" style="display:block">'+esc(u.email||'')+'</small></td><td>'+esc(modules.join(' + ')||'Sem módulo liberado')+'</td><td>'+esc(profileLabel)+'</td><td>'+esc(salesLabel)+'</td><td>'+esc(u.roster_name||'Sem vínculo no roteiro')+'</td><td>'+(u.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Bloqueado</span>')+'</td>'+(passwordManager?'<td>'+(resettable(u)?'<button type="button" class="btn light" data-reset-promoter="'+esc(u.id)+'">Alterar senha</button>':'—')+'</td>':'')+'<td>'+(u.active&&access.access_merch&&access.merch_role==='promotor'?'<button type="button" class="btn green" data-user-link-route="'+esc(u.id)+'">Associar roteiro</button>':'—')+'</td></tr>';
  }).join('');
- const eligiblePromoters=users.filter(u=>u.active&&u.access?.access_merch&&u.access?.merch_role==='promotor'&&!roster.some(r=>r.active&&r.linked_profile_id===u.id));
  const routeRows=roster.filter(r=>r.active||r.recoverable).map(r=>{
   const linked=users.find(u=>u.id===r.linked_profile_id);
   const accountCell=r.recoverable?'<span class="merch-status pending">Disponível para recuperação</span>':r.linked_profile_id
    ?'<span class="merch-status approved">'+esc(linked?.full_name||'Conta vinculada')+'</span>'
-   :'<select id="mp_roster_user_'+r.id+'" style="min-width:190px;padding:8px;border:1px solid #d6e0ea;border-radius:8px"><option value="">Selecione um promotor</option>'+eligiblePromoters.map(u=>'<option value="'+u.id+'">'+esc(u.full_name||u.email)+'</option>').join('')+'</select>';
-  const action=r.recoverable?'<button class="btn green" data-recover-roster="'+esc(r.id)+'">Recuperar roteiro</button>':(r.linked_profile_id?'<button class="btn danger" data-roster-archive="'+esc(r.id)+'">Excluir vínculo / liberar roteiro</button>':'<button class="btn light" data-link-roster="'+esc(r.id)+'">Vincular conta</button>')+' <button class="btn light" data-roster-link="'+esc(r.id)+'">Adicionar lojas</button> <button class="btn light" data-roster-edit="'+esc(r.id)+'">Editar roteiro</button>';
+   :'<span class="note">Sem conta vinculada</span>';
+  const action=r.recoverable?'<button class="btn green" data-recover-roster="'+esc(r.id)+'">Recuperar roteiro</button>':(r.linked_profile_id?'<button class="btn danger" data-roster-archive="'+esc(r.id)+'">Excluir vínculo / liberar roteiro</button>':'')+' <button class="btn light" data-roster-link="'+esc(r.id)+'">Adicionar lojas</button> <button class="btn light" data-roster-edit="'+esc(r.id)+'">Editar roteiro</button>';
   return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+accountCell+'</td><td>'+esc(r.source||'manual')+'</td><td>'+(r.recoverable?'<span class="merch-status pending">Recuperável</span>':r.linked_profile_id?'<span class="merch-status approved">Associado</span>':'<span class="merch-status approved">Disponível</span>')+'</td><td>'+action+'</td></tr>';
  }).join('');
  const moduleSelector=admin
@@ -901,7 +900,7 @@ async function renderMerchPromoters(container){
   '<div class="cards">'+metric('Contas listadas',users.length,'Usuários conforme a permissão de consulta')+metric('Com acesso ao Merchan',users.filter(u=>u.access?.access_merch).length,'Promotores e gerência')+metric('Com acesso a Vendas',users.filter(u=>u.access?.access_sales).length,'Perfis do ERP')+metric('Roteiros disponíveis',available.length,'Livres ou recuperáveis')+'</div>'+
   form+
   '<div class="panel" style="margin-top:14px"><h3>Usuários e permissões</h3><p class="note">Confira os módulos e perfis liberados para cada conta. A alteração de permissões de Vendas permanece exclusiva do Administrador PCA.</p><div class="tablewrap"><table><thead><tr><th>Usuário</th><th>Módulos liberados</th><th>Perfil Merchan</th><th>Perfil Vendas</th><th>Nome no roteiro</th><th>Status</th>'+(passwordManager?'<th>Senha</th>':'')+'<th>Roteiro</th></tr></thead><tbody>'+userRows+'</tbody></table></div></div>'+
-  '<div class="panel" style="margin-top:14px"><h3>Nomes cadastrados no roteiro</h3><p class="note">Nomes importados pela aba Roteiro por Promotor e nomes cadastrados manualmente. Um nome vinculado a uma conta libera a agenda individual do colaborador.</p><div class="tablewrap"><table><thead><tr><th>Nome do roteiro</th><th>Conta vinculada</th><th>Origem</th><th>Status</th><th>Ação</th></tr></thead><tbody>'+routeRows+'</tbody></table></div></div>';
+  '<div class="panel" style="margin-top:14px"><h3>Nomes cadastrados no roteiro</h3><p class="note">Nomes importados pela aba Roteiro por Promotor e nomes cadastrados manualmente. Para associar ou trocar uma conta de roteiro, utilize a opção Associar roteiro em Usuários e permissões.</p><div class="tablewrap"><table><thead><tr><th>Nome do roteiro</th><th>Conta vinculada</th><th>Origem</th><th>Status</th><th>Ação</th></tr></thead><tbody>'+routeRows+'</tbody></table></div></div>';
  $('mp_access_sales')?.addEventListener('change',updateMerchAccountFormVisibility);
  $('mp_access_merch')?.addEventListener('change',updateMerchAccountFormVisibility);
  $('mp_merch_role')?.addEventListener('change',updateMerchAccountFormVisibility);
@@ -912,7 +911,6 @@ async function renderMerchPromoters(container){
  container.querySelectorAll('[data-roster-edit]').forEach(b=>b.onclick=()=>{window.merchRoutePromoterFilter=b.dataset.rosterEdit;go('merch_stores')});
  container.querySelectorAll('[data-recover-roster]').forEach(b=>b.onclick=async()=>{const r=roster.find(x=>x.id===b.dataset.recoverRoster);if(!r)return;try{await prepareMerchAssociation(r);await render();alert('Roteiro recuperado e disponível para associação.')}catch(e){alert(e.message)}});
  container.querySelectorAll('[data-roster-archive]').forEach(b=>b.onclick=()=>archiveMerchRoster(b.dataset.rosterArchive));
- container.querySelectorAll('[data-link-roster]').forEach(b=>b.addEventListener('click',()=>window.linkMerchRosterUser(b.dataset.linkRoster)));
 }
 window.linkMerchRosterUser=async(rosterId)=>{
  if(!canManageMerch())return alert('Acesso restrito à gerência Merchan.');
