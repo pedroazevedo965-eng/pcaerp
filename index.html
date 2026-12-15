@@ -211,6 +211,8 @@ body{ overflow-x:hidden; }
 .pca-stockout-check{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #e3eaf1;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap}.pca-stockout-check:has(input:checked){background:#fff3da;color:#8a5800;border-color:#e8bb72}.pca-stockout-check input{width:18px;height:18px;accent-color:#a36a0a;margin:0}
 
 .pca-day-notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;margin:10px 0;background:#fff4de;color:#795317;border:1px solid #e7c98c;border-radius:10px}.pca-day-notice.success{background:#eff8f2;color:#17643b;border-color:#b8dec4}.pca-day-notice .btn{margin-left:auto}.pca-route-store-actions button:disabled,.pca-stockout-check:has(input:disabled){opacity:.55;cursor:not-allowed}
+
+#mr_schedule_dialog::backdrop{background:#102a4377}
 </style>
 </head>
 <body>
@@ -235,6 +237,7 @@ body{ overflow-x:hidden; }
 <div class="modalback" id="merchviewback"><div class="modal merch-modal"><div class="modalhead"><h2 id="merchviewtitle">Visita de merchandising</h2><button class="btn light" type="button" onclick="closeMerchView()">Fechar</button></div><div id="merchviewbody"></div></div></div>
 <dialog id="pca_password_dialog" aria-labelledby="pca_password_title" style="border:0;border-radius:16px;padding:22px;width:min(420px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:var(--ink);box-shadow:0 20px 80px #102a4355"><form id="pca_password_form"><div class="right" style="justify-content:space-between;align-items:center"><h2 id="pca_password_title" style="margin:0">Alterar senha</h2><button type="button" class="btn light" id="pca_password_close">Fechar</button></div><p class="note">Altere a senha da sua própria conta. A mesma senha vale para todos os sistemas liberados.</p><div class="field"><label for="pca_password_current">Senha atual</label><input id="pca_password_current" type="password" autocomplete="current-password" required></div><div class="field"><label for="pca_password_new">Nova senha (mínimo de 10 caracteres)</label><input id="pca_password_new" type="password" autocomplete="new-password" minlength="10" required></div><div class="field"><label for="pca_password_confirm">Confirmar nova senha</label><input id="pca_password_confirm" type="password" autocomplete="new-password" minlength="10" required></div><label style="display:flex;gap:8px;align-items:center"><input id="pca_password_show" type="checkbox"> Mostrar senhas</label><p id="pca_password_msg" role="status" aria-live="polite"></p><button id="pca_password_save" class="btn green block" type="submit">Salvar nova senha</button></form></dialog>
 <dialog id="mp_reset_dialog" aria-labelledby="mp_reset_title" style="border:0;border-radius:16px;padding:22px;width:min(420px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:var(--ink);box-shadow:0 20px 80px #102a4355"><form id="mp_reset_form"><h2 id="mp_reset_title">Alterar senha do promotor</h2><p id="mp_reset_name"></p><p class="note">A senha anterior será substituída. Informe a nova senha ao promotor por um canal seguro.</p><div class="field"><label for="mp_reset_password">Nova senha</label><input id="mp_reset_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div><div class="field"><label for="mp_reset_confirm">Confirmar nova senha</label><input id="mp_reset_confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div><div id="mp_reset_msg" role="status" aria-live="polite"></div><div class="actions"><button type="button" class="btn light" id="mp_reset_close">Fechar</button><button type="submit" class="btn green" id="mp_reset_save">Salvar nova senha</button></div></form></dialog>
+<dialog id="mr_schedule_dialog" style="border:0;border-radius:16px;padding:20px;width:min(480px,calc(100% - 32px));max-height:90dvh;overflow:auto"><form id="mr_schedule_form"><h2 id="mr_schedule_title">Editar roteiro</h2><div class="field"><label for="mr_schedule_store">Loja</label><select id="mr_schedule_store" required></select></div><div class="field"><label for="mr_schedule_promoter">Promotor</label><select id="mr_schedule_promoter" required></select></div><div class="field"><label for="mr_schedule_day">Dia da semana</label><select id="mr_schedule_day" required></select></div><div id="mr_schedule_msg" role="status"></div><div class="actions"><button class="btn light" type="button" id="mr_schedule_close">Cancelar</button><button class="btn green" type="submit" id="mr_schedule_save">Salvar roteiro</button></div></form></dialog>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import * as XLSX from 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs';
@@ -654,7 +657,7 @@ async function loadMerchTodayRoute(){
  const start=date+'T04:00:00Z',next=new Date(start);next.setUTCDate(next.getUTCDate()+1);const end=next.toISOString();
  const [pr,ar,vr,sr,attendance]=await Promise.all([
   supabase.from('merch_promoters').select('id,name,linked_profile_id').eq('active',true),
-  supabase.from('merch_store_assignments').select('id,store_id,promoter_id,weekday,merch_stores(store_name,store_code),merch_promoters(name,linked_profile_id)').eq('active',true).eq('weekday',weekday),
+  supabase.from('merch_store_assignments').select('id,store_id,promoter_id,weekday,merch_stores!inner(store_name,store_code,active),merch_promoters!inner(name,linked_profile_id,active)').eq('active',true).eq('merch_stores.active',true).eq('merch_promoters.active',true).eq('weekday',weekday),
   supabase.from('merch_visits').select('id,store_id,promoter_id,visited_at,status').gte('visited_at',start).lt('visited_at',end),
   supabase.from('merch_daily_stockouts').select('promoter_id,store_id,stockout,recorded_at').eq('work_date',date),
   merchOwnAttendance(date)
@@ -787,7 +790,7 @@ async function renderMerchPromoters(container){
   const accountCell=r.linked_profile_id
    ?'<span class="merch-status approved">'+esc(linked?.full_name||'Conta vinculada')+'</span>'
    :'<select id="mp_roster_user_'+r.id+'" style="min-width:190px;padding:8px;border:1px solid #d6e0ea;border-radius:8px"><option value="">Selecione um promotor</option>'+eligiblePromoters.map(u=>'<option value="'+u.id+'">'+esc(u.full_name||u.email)+'</option>').join('')+'</select>';
-  const action=r.linked_profile_id?'—':'<button class="btn light" data-link-roster="'+r.id+'">Vincular conta</button>';
+  const action=(r.linked_profile_id?'':'<button class="btn light" data-link-roster="'+r.id+'">Vincular conta</button>')+' <button class="btn light" data-roster-edit="'+esc(r.id)+'">Editar roteiro</button> <button class="btn danger" data-roster-archive="'+esc(r.id)+'">Excluir cadastro</button>';
   return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+accountCell+'</td><td>'+esc(r.source||'manual')+'</td><td>'+(r.active?'<span class="merch-status approved">Ativo</span>':'<span class="merch-status pending">Inativo</span>')+'</td><td>'+action+'</td></tr>';
  }).join('');
  const moduleSelector=admin
@@ -811,6 +814,8 @@ async function renderMerchPromoters(container){
  $('mp_merch_role')?.addEventListener('change',updateMerchAccountFormVisibility);
  updateMerchAccountFormVisibility();
  container.querySelectorAll('[data-reset-promoter]').forEach(b=>b.addEventListener('click',()=>{const u=users.find(x=>x.id===b.dataset.resetPromoter);if(u&&resettable(u))openMerchPasswordReset(u)}));
+ container.querySelectorAll('[data-roster-edit]').forEach(b=>b.onclick=()=>{window.merchRoutePromoterFilter=b.dataset.rosterEdit;go('merch_stores')});
+ container.querySelectorAll('[data-roster-archive]').forEach(b=>b.onclick=()=>archiveMerchRoster(b.dataset.rosterArchive));
  container.querySelectorAll('[data-link-roster]').forEach(b=>b.addEventListener('click',()=>window.linkMerchRosterUser(b.dataset.linkRoster)));
 }
 window.linkMerchRosterUser=async(rosterId)=>{
@@ -854,22 +859,78 @@ window.createMerchAccount=async()=>{
   const current=$('mp_create_btn');if(current)current.disabled=false;
  }
 };
+
+const MERCH_SCHEDULE_DAYS=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'];
+let merchScheduleId=null,merchScheduleBusy=false;
+function openMerchScheduleEditor(id=null){
+ if(!canManageMerch())return;
+ const cache=window.merchScheduleData||{},a=(cache.assignments||[]).find(x=>x.id===id);merchScheduleId=id;
+ $('mr_schedule_title').textContent=id?'Editar roteiro':'Adicionar loja ao roteiro';
+ $('mr_schedule_store').innerHTML='<option value="">Selecione a loja</option>'+(cache.stores||[]).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.store_name)+'</option>').join('');
+ $('mr_schedule_promoter').innerHTML='<option value="">Selecione o promotor</option>'+(cache.promoters||[]).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+ $('mr_schedule_day').innerHTML=MERCH_SCHEDULE_DAYS.map(d=>'<option>'+d+'</option>').join('');
+ $('mr_schedule_store').value=a?.store_id||'';$('mr_schedule_promoter').value=a?.promoter_id||$('mr_route_filter')?.value||'';$('mr_schedule_day').value=a?.weekday||$('mr_day_filter')?.value||MERCH_SCHEDULE_DAYS[0];msg('mr_schedule_msg','');$('mr_schedule_dialog').showModal();
+}
+async function guardMerchScheduleDay(promoterId,weekday){
+ if(weekday&&weekday!==MERCH_SCHEDULE_DAYS[(new Date(merchDayDate()+'T12:00:00Z').getUTCDay()+6)%7])return;
+ const {data:p,error}=await supabase.from('merch_promoters').select('linked_profile_id').eq('id',promoterId).maybeSingle();if(error)throw error;
+ if(!p?.linked_profile_id)return;
+ const {data:a,error:ae}=await supabase.from('merch_attendance').select('id').eq('promoter_id',p.linked_profile_id).eq('work_date',merchDayDate()).is('check_out_at',null).maybeSingle();if(ae)throw ae;if(a)throw Error('O promotor tem expediente aberto hoje. Finalize a jornada antes de alterar seu roteiro de hoje.');
+}
+async function saveMerchSchedule(){
+ if(merchScheduleBusy||!canManageMerch())return;
+ const store_id=$('mr_schedule_store').value,promoter_id=$('mr_schedule_promoter').value,weekday=$('mr_schedule_day').value;if(!store_id||!promoter_id||!MERCH_SCHEDULE_DAYS.includes(weekday))return msg('mr_schedule_msg','Selecione loja, promotor e dia.','error');
+ const cache=window.merchScheduleData,old=cache.assignments.find(x=>x.id===merchScheduleId);
+ merchScheduleBusy=true;$('mr_schedule_save').disabled=true;$('mr_schedule_close').disabled=true;
+ try{
+  if(old)await guardMerchScheduleDay(old.promoter_id,old.weekday);
+  await guardMerchScheduleDay(promoter_id,weekday);
+  const {data:existing,error:ee}=await supabase.from('merch_store_assignments').select('id,active').eq('store_id',store_id).eq('promoter_id',promoter_id).eq('weekday',weekday).maybeSingle();if(ee)throw ee;
+  if(existing?.active&&existing.id!==merchScheduleId)throw Error('Essa loja já está vinculada ao promotor nesse dia.');
+  const payload={store_id,promoter_id,weekday,active:true,assigned_by:session.user.id,source:'manual',updated_at:new Date().toISOString()};
+  if(old&&existing&&existing.id!==old.id)throw Error('Já existe um vínculo arquivado para esta combinação. Exclua o vínculo atual e adicione a nova combinação.');
+  const q=old?supabase.from('merch_store_assignments').update(payload).eq('id',old.id).eq('active',true):existing?supabase.from('merch_store_assignments').update(payload).eq('id',existing.id):supabase.from('merch_store_assignments').insert(payload);
+  const {data,error}=await q.select('id').single();if(error||!data)throw error||Error('Não foi possível salvar o vínculo.');
+  $('mr_schedule_dialog').close();await render();
+ }catch(e){msg('mr_schedule_msg',e.message||'Erro ao salvar roteiro','error')}finally{merchScheduleBusy=false;$('mr_schedule_save').disabled=false;$('mr_schedule_close').disabled=false}
+}
+$('mr_schedule_form').onsubmit=e=>{e.preventDefault();saveMerchSchedule()};
+$('mr_schedule_close').onclick=()=>{if(!merchScheduleBusy)$('mr_schedule_dialog').close()};
+$('mr_schedule_dialog').addEventListener('cancel',e=>{if(merchScheduleBusy)e.preventDefault()});
+async function removeMerchSchedule(id){
+ if(!canManageMerch())return;const a=window.merchScheduleData?.assignments.find(x=>x.id===id);if(!a||!confirm('Excluir este vínculo do roteiro? As visitas anteriores serão preservadas.'))return;
+ try{await guardMerchScheduleDay(a.promoter_id,a.weekday);const {data,error}=await supabase.from('merch_store_assignments').update({active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('active',true).select('id').single();if(error||!data)throw error||Error('Vínculo não encontrado');await render()}catch(e){alert(e.message)}
+}
+async function archiveMerchStore(id){
+ if(!canManageMerch()||!confirm('Excluir esta loja dos cadastros ativos e do roteiro? O histórico será preservado.'))return;
+ try{for(const a of window.merchScheduleData.assignments.filter(x=>x.store_id===id))await guardMerchScheduleDay(a.promoter_id,a.weekday);const {data,error}=await supabase.from('merch_stores').update({active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('active',true).select('id').single();if(error||!data)throw error||Error('Loja não encontrada');await render()}catch(e){alert(e.message)}
+}
+async function archiveMerchRoster(id){
+ if(!canManageMerch()||!confirm('Excluir este cadastro do roteiro ativo? Visitas e jornadas anteriores serão preservadas. A conta de login não será excluída.'))return;
+ try{await guardMerchScheduleDay(id,null);const {data,error}=await supabase.from('merch_promoters').update({active:false,updated_at:new Date().toISOString()}).eq('id',id).eq('active',true).select('id').single();if(error||!data)throw error||Error('Cadastro não encontrado');await render()}catch(e){alert(e.message)}
+}
 async function renderMerchStores(container){
- const [{data:stores,error:se},{data:assignments,error:ae}]=await Promise.all([
+ const manager=canManageMerch();
+ const [{data:stores,error:se},{data:assignments,error:ae},{data:promoters,error:pe}]=await Promise.all([
   supabase.from('merch_stores').select('id,store_code,store_name,retailer,city,state,active').order('store_name'),
-  supabase.from('merch_store_assignments').select('weekday,merch_stores(store_name,store_code),merch_promoters(name)').eq('active',true).order('weekday')
+  supabase.from('merch_store_assignments').select('id,store_id,promoter_id,weekday,merch_stores!inner(store_name,store_code,active),merch_promoters!inner(name,active)').eq('active',true).eq('merch_stores.active',true).eq('merch_promoters.active',true).order('weekday'),
+  manager?supabase.from('merch_promoters').select('id,name,linked_profile_id').eq('active',true).order('name'):Promise.resolve({data:[],error:null})
  ]);
- if(se)throw se;if(ae)throw ae;
- const rows=(stores||[]).map(s=>`<tr><td>${esc(s.store_code||'—')}</td><td><b>${esc(s.store_name)}</b></td><td>${esc(s.retailer||'—')}</td><td>${esc([s.city,s.state].filter(Boolean).join('/'))}</td><td>${s.active?'<span class="merch-status approved">Ativa</span>':'<span class="merch-status">Inativa</span>'}</td></tr>`).join('');
- const weekdayOrder=new Map(['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'].map((d,i)=>[d,i]));const orderedAssignments=[...(assignments||[])].sort((a,b)=>(weekdayOrder.get(a.weekday)??99)-(weekdayOrder.get(b.weekday)??99)||String(a.merch_stores?.store_name||'').localeCompare(String(b.merch_stores?.store_name||''),'pt-BR'));const assignmentRows=orderedAssignments.map(a=>`<tr><td><b>${esc(a.merch_stores?.store_name||'—')}</b><small class="note" style="display:block">${esc(a.merch_stores?.store_code||'')}</small></td><td>${esc(a.merch_promoters?.name||'—')}</td><td>${esc(a.weekday)}</td></tr>`).join('');
+ if(se)throw se;if(ae)throw ae;if(pe)throw pe;
+ const activeStores=(stores||[]).filter(s=>s.active);
+ window.merchScheduleData={stores:activeStores,promoters:promoters||[],assignments:assignments||[]};
+ const rows=(stores||[]).map(s=>`<tr><td>${esc(s.store_code||'—')}</td><td><b>${esc(s.store_name)}</b></td><td>${esc(s.retailer||'—')}</td><td>${esc([s.city,s.state].filter(Boolean).join('/'))}</td><td>${s.active?'<span class="merch-status approved">Ativa</span>':'<span class="merch-status">Inativa</span>'}</td>${manager?`<td>${s.active?`<button class="btn danger" data-archive-store="${s.id}">Excluir cadastro</button>`:'—'}</td>`:''}</tr>`).join('');
+ const weekdayOrder=new Map(['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'].map((d,i)=>[d,i]));const orderedAssignments=[...(assignments||[])].sort((a,b)=>(weekdayOrder.get(a.weekday)??99)-(weekdayOrder.get(b.weekday)??99)||String(a.merch_stores?.store_name||'').localeCompare(String(b.merch_stores?.store_name||''),'pt-BR'));const assignmentRows=orderedAssignments.map(a=>`<tr><td><b>${esc(a.merch_stores?.store_name||'—')}</b><small class="note" style="display:block">${esc(a.merch_stores?.store_code||'')}</small></td><td>${esc(a.merch_promoters?.name||'—')}</td><td>${esc(a.weekday)}</td>${manager?`<td><div class="docactions"><button class="btn light" data-edit-route="${a.id}">Editar</button><button class="btn danger" data-remove-route="${a.id}">Excluir</button></div></td>`:''}</tr>`).join('');
  const importPanel=canManageMerch()?`<div class="panel" style="margin:14px 0"><div class="right" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin-bottom:6px">Importar lojas e roteiro por Excel</h3><p class="note">Envie um arquivo Excel com a aba <b>Roteiro por Promotor</b> e as colunas Promotor, Dia da Semana e Loja. O sistema ignora as demais abas e retira automaticamente as linhas do Leandro.</p></div><button class="btn light" onclick="downloadMerchRosterTemplate()">Baixar modelo Excel</button></div><div class="field"><label>Selecionar planilha (.xlsx ou .xls)</label><input id="merch-roster-file" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="previewMerchRosterImport(event)"></div><div id="merch-roster-preview"></div></div>`:'';
  const createPanel=canManageMerch()?`<div class="panel hidden" id="merch-store-form"><h3>Cadastro manual de loja</h3><div class="formgrid"><div class="field"><label>Código da loja</label><input id="ms_code" placeholder="Ex.: 001"></div><div class="field"><label>Nome da loja *</label><input id="ms_name" required placeholder="Nome da unidade"></div><div class="field"><label>Rede / bandeira</label><input id="ms_retailer"></div><div class="field"><label>CNPJ</label><input id="ms_cnpj"></div><div class="field"><label>Telefone</label><input id="ms_phone"></div><div class="field"><label>Contato</label><input id="ms_contact"></div><div class="field"><label>Cidade</label><input id="ms_city"></div><div class="field"><label>UF</label><input id="ms_state" maxlength="2"></div><div class="field" style="grid-column:1/-1"><label>Endereço</label><input id="ms_address"></div></div><div id="ms_msg" class="error"></div><div class="actions"><button class="btn light" onclick="document.getElementById('merch-store-form').classList.add('hidden')">Cancelar</button><button class="btn" onclick="createMerchStore()">Salvar loja</button></div></div>`:'';
+ const routePanel=manager?`<div class="panel" style="margin:14px 0"><h3>Editar roteiro de visitas</h3><p class="note">Adicione ou altere a loja, o promotor e o dia da semana. Alterações do dia em andamento devem ser feitas após finalizar a jornada.</p><button class="btn green" id="mr_add_route">＋ Adicionar loja ao roteiro</button><div class="formgrid" style="margin-top:10px"><div class="field"><label>Filtrar promotor</label><select id="mr_route_filter"><option value="">Todos os promotores</option>${(promoters||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Filtrar dia</label><select id="mr_day_filter"><option value="">Todos os dias</option>${MERCH_SCHEDULE_DAYS.map(d=>`<option>${d}</option>`).join('')}</select></div></div></div>`:'';
  container.innerHTML=heading('Lojas','Cadastre ou importe lojas e consulte o roteiro de promotores vinculado a cada unidade.',canManageMerch()?btn('＋ Nova loja',"document.getElementById('merch-store-form').classList.toggle('hidden')"):'<span class="merch-status">Consulta</span>')+
  `<div class="cards">${metric('Lojas cadastradas',(stores||[]).filter(s=>s.active).length,'Unidades ativas')}${metric('Promotores vinculados',new Set((assignments||[]).map(a=>a.merch_promoters?.name).filter(Boolean)).size,'Nomes da base de roteiro')}${metric('Vínculos por dia',(assignments||[]).length,'Escala de atendimento')}</div>
- ${importPanel}${createPanel}
- <div class="panel" style="margin-top:14px"><h3>Lojas cadastradas</h3><div class="tablewrap"><table><thead><tr><th>Código</th><th>Loja</th><th>Rede</th><th>Cidade</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhuma loja cadastrada.</td></tr>'}</tbody></table></div></div>
- <div class="panel" style="margin-top:14px"><h3>Promotores vinculados às lojas</h3><p class="note">Cada linha representa um atendimento previsto no roteiro, por promotor, loja e dia da semana.</p><div class="tablewrap"><table><thead><tr><th>Loja</th><th>Promotor</th><th>Dia da semana</th></tr></thead><tbody>${assignmentRows||'<tr><td colspan="3">Nenhum vínculo cadastrado.</td></tr>'}</tbody></table></div></div>`;
+ ${routePanel}${importPanel}${createPanel}
+ <div class="panel" style="margin-top:14px"><h3>Lojas cadastradas</h3><div class="tablewrap"><table><thead><tr><th>Código</th><th>Loja</th><th>Rede</th><th>Cidade</th><th>Status</th>${manager?'<th>Ações</th>':''}</tr></thead><tbody>${rows||'<tr><td colspan="6">Nenhuma loja cadastrada.</td></tr>'}</tbody></table></div></div>
+ <div class="panel" style="margin-top:14px"><h3>Promotores vinculados às lojas</h3><p class="note">Cada linha representa um atendimento previsto no roteiro, por promotor, loja e dia da semana.</p><div class="tablewrap"><table><thead><tr><th>Loja</th><th>Promotor</th><th>Dia da semana</th>${manager?'<th>Ações</th>':''}</tr></thead><tbody id="mr_route_rows">${assignmentRows||'<tr><td colspan="4">Nenhum vínculo cadastrado.</td></tr>'}</tbody></table></div></div>`;
 
+ if(manager){$('mr_add_route').onclick=()=>openMerchScheduleEditor();const filter=()=>{const p=$('mr_route_filter').value,d=$('mr_day_filter').value;const visible=new Set(orderedAssignments.filter(a=>(!p||a.promoter_id===p)&&(!d||a.weekday===d)).map(a=>a.id));container.querySelectorAll('[data-edit-route]').forEach(btn=>btn.closest('tr').hidden=!visible.has(btn.dataset.editRoute))};$('mr_route_filter').onchange=filter;$('mr_day_filter').onchange=filter;if(window.merchRoutePromoterFilter){$('mr_route_filter').value=window.merchRoutePromoterFilter;window.merchRoutePromoterFilter=null;filter()}container.querySelectorAll('[data-edit-route]').forEach(b=>b.onclick=()=>openMerchScheduleEditor(b.dataset.editRoute));container.querySelectorAll('[data-remove-route]').forEach(b=>b.onclick=()=>removeMerchSchedule(b.dataset.removeRoute));container.querySelectorAll('[data-archive-store]').forEach(b=>b.onclick=()=>archiveMerchStore(b.dataset.archiveStore));}
 }
 window.createMerchStore=async()=>{
  if(!canManageMerch())return alert('Somente a gerência Merchan pode cadastrar lojas.');
