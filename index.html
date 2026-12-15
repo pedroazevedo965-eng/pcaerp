@@ -219,6 +219,8 @@ body{ overflow-x:hidden; }
 .merch-photo-add{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:6px 0}.merch-multi-list{display:grid;gap:8px}.merch-multi-photo{border:1px solid #dbe5ed;border-radius:8px;padding:8px;display:grid;gap:5px}.merch-multi-photo img{max-width:100%;max-height:240px;object-fit:contain}.merch-review-photos section{min-width:0}.merch-review-photos figure{margin:8px 0 16px}
 
 #merch_live_dialog::backdrop{background:#102a43bb}.merch-photo-add:disabled{opacity:.55;cursor:not-allowed}
+
+.mdr-stock-table th,.mdr-stock-table td{white-space:nowrap}.mdr-stock-table th{min-width:90px}.mdr-stock-table td:nth-child(4){min-width:180px}
 </style>
 </head>
 <body>
@@ -1301,7 +1303,112 @@ window.viewMerchVisit=async(id)=>{
 };
 
 
+
+async function merchReportAll(make){
+ const rows=[];for(let offset=0;;offset+=500){const {data,error}=await make().range(offset,offset+499);if(error)throw error;rows.push(...(data||[]));if((data||[]).length<500)return rows;}
+}
+function buildMerchDailyVisitRows({date,today,stores,roster,assignments,attendance,visits,stockouts,items,products}){
+ const storeMap=new Map(stores.map(s=>[s.id,s])),byAttendance=new Map(attendance.map(a=>[a.promoter_id,a])),byPerson=new Map(),rows=new Map();
+ const completed=v=>['registrada','aprovada'].includes(v.status);
+ const personName=p=>p?.full_name||p?.email||'Promotor';
+ for(const a of attendance)byPerson.set(a.promoter_id,personName(a.profiles));
+ for(const v of visits)if(!byPerson.has(v.promoter_id))byPerson.set(v.promoter_id,personName(v.profiles));
+ for(const p of roster)if(p.linked_profile_id&&!byPerson.has(p.linked_profile_id))byPerson.set(p.linked_profile_id,p.name);
+ const key=(person,store)=>person+'|'+store;
+ function add(person,store,name,source,unlinked=false){
+  const k=key(person,store);if(!rows.has(k)){const s=storeMap.get(store);rows.set(k,{person,store,name,storeName:s?.store_name||'Loja não identificada',storeCode:s?.store_code||'',planned:!!source,source:source||'Fora do roteiro',unlinked,visits:[],stockout:false,quantities:{}})}
+  else if(source){const r=rows.get(k);r.planned=true;r.source=source}
+  return rows.get(k);
+ }
+ for(const a of attendance)if(Array.isArray(a.planned_store_ids))for(const id of new Set(a.planned_store_ids))add(a.promoter_id,id,byPerson.get(a.promoter_id),'Roteiro da jornada');
+ for(const a of assignments){
+  const p=roster.find(r=>r.id===a.promoter_id);if(!p?.active||!storeMap.get(a.store_id)?.active)continue;
+  if(p.linked_profile_id&&Array.isArray(byAttendance.get(p.linked_profile_id)?.planned_store_ids))continue;
+  add(p.linked_profile_id||'roster:'+p.id,a.store_id,byPerson.get(p.linked_profile_id)||p.name,date===today?'Roteiro atual':'Roteiro atual (referência histórica)',!p.linked_profile_id);
+ }
+ for(const v of visits)add(v.promoter_id,v.store_id,byPerson.get(v.promoter_id)||personName(v.profiles),null).visits.push(v);
+ for(const s of stockouts)if(s.stockout){const r=rows.get(key(s.promoter_id,s.store_id));if(r)r.stockout=true}
+ const itemMap=new Map();for(const i of items){if(!itemMap.has(i.visit_id))itemMap.set(i.visit_id,[]);itemMap.get(i.visit_id).push(i)}
+ const columns=new Map(products.filter(p=>p.active).map(p=>[p.id,{id:p.id,name:p.name,sku:p.sku,unit:p.unit}]));
+ for(const i of items)if(!columns.has(i.product_id))columns.set(i.product_id,{id:i.product_id,name:i.product_name||i.products?.name||'Produto histórico',sku:i.products?.sku,unit:i.products?.unit});
+ for(const r of rows.values()){
+  const ordered=r.visits.slice().sort((a,b)=>String(b.submitted_at||b.visited_at).localeCompare(String(a.submitted_at||a.visited_at))||String(b.id).localeCompare(String(a.id)));
+  const valid=ordered.filter(completed),last=valid[0];r.attended=!!last;r.visitId=last?.id||ordered[0]?.id||null;r.visitedAt=last?.visited_at||null;r.visitCount=valid.length;
+  r.status=last?'Atendida':r.unlinked?'Sem promotor vinculado':ordered.length?(ordered[0].status==='rascunho'?'Pendente • rascunho':'Pendente • '+merchStatusLabel(ordered[0].status)):'Não atendida';
+  r.rupture=last?last.stockout_at_registration===true:r.stockout;
+  for(const i of itemMap.get(last?.id)||[])r.quantities[i.product_id]=Number(i.quantity);
+ }
+ return {rows:[...rows.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||a.storeName.localeCompare(b.storeName,'pt-BR')||a.store.localeCompare(b.store)),columns:[...columns.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||a.id.localeCompare(b.id))};
+}
+function merchDailyReportTime(v){return v?new Date(v).toLocaleTimeString('pt-BR',{timeZone:'America/Manaus',hour:'2-digit',minute:'2-digit'}):'—'}
+function merchDailyReportMatrix(rows,columns,date,forExport=false){
+ const headers=['Data','Promotor','Código da loja','Loja','Roteiro','Situação','Horário da visita','Ruptura','Visitas registradas',...columns.map(p=>p.name+(p.unit?' ('+p.unit+')':'')+(p.sku?' • '+p.sku:''))];
+ const data=rows.map(r=>[date,r.name,r.storeCode,r.storeName,r.source,r.status,r.visitedAt?merchDailyReportTime(r.visitedAt):'',r.attended?(r.rupture?'Sim':'Não'):r.rupture?'Informada (pendente)':'—',r.visitCount,...columns.map(p=>Object.hasOwn(r.quantities,p.id)?r.quantities[p.id]:(forExport?null:'—'))]);
+ return [headers,...data];
+}
+function showMerchDailyVisitReport(){
+ const state=window.merchDailyReport;if(!state||!$('mdr_results'))return;
+ const filter=$('mdr_person').value,status=$('mdr_status').value;
+ const rows=state.rows.filter(r=>(!filter||r.person===filter)&&(!status||(status==='done'?r.attended:!r.attended)));
+ state.filtered=rows;window.mdrPerson=filter;window.mdrStatus=status;
+ const planned=rows.filter(r=>r.planned),done=planned.filter(r=>r.attended).length,extra=rows.filter(r=>!r.planned&&r.attended).length,ruptures=rows.filter(r=>r.attended&&r.rupture).length;
+ const [headers,...data]=merchDailyReportMatrix(rows,state.columns,state.date);
+ const table='<div class="tablewrap"><table class="mdr-stock-table"><thead><tr>'+headers.map(t=>'<th>'+esc(t)+'</th>').join('')+'<th class="mr-no-print">Detalhe</th></tr></thead><tbody>'+(data.length?data.map((line,i)=>'<tr>'+line.map((v,j)=>'<td>'+((j===5)?'<span class="merch-status '+(rows[i].attended?'approved':'pending')+'">'+esc(String(v))+'</span>':esc(typeof v==='number'?v.toLocaleString('pt-BR'):String(v??'—')))+'</td>').join('')+'<td class="mr-no-print">'+(rows[i].visitId?'<button class="btn light" type="button" data-mdr-visit="'+esc(rows[i].visitId)+'">Abrir visita</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="'+(headers.length+1)+'">Nenhuma loja encontrada para os filtros.</td></tr>')+'</tbody></table></div>';
+ $('mdr_results').innerHTML='<div class="cards">'+metric('Lojas previstas',planned.length,'Vínculos promotor / loja')+metric('Previstas atendidas',done,'Visitas registradas')+metric('Previstas pendentes',planned.length-done,'Ainda não atendidas')+metric('Atendidas fora do roteiro',extra,'Atendimentos adicionais')+metric('Atendidas com ruptura',ruptures,'Ruptura no registro')+'</div><div class="actions mr-no-print"><button class="btn light" id="mdr_excel">Exportar Excel</button><button class="btn light" id="mdr_print_btn">Imprimir / PDF</button></div><div id="mdr_print"><h3>Visitas diárias • '+esc(state.date.split('-').reverse().join('/'))+'</h3><p class="note">'+planned.length+' previstas • '+done+' atendidas no roteiro • '+(planned.length-done)+' pendentes • '+extra+' extras. Horário de Manaus. Quantidades da última visita registrada do dia por loja e promotor; — significa sem contagem registrada, não estoque zero. Em datas anteriores sem roteiro preservado, o roteiro atual é apenas referência.</p>'+table+'</div>';
+ $('mdr_excel').onclick=exportMerchDailyVisitReport;$('mdr_print_btn').onclick=printMerchDailyVisitReport;
+ $('mdr_results').querySelectorAll('[data-mdr-visit]').forEach(b=>b.onclick=()=>window.viewMerchVisit(b.dataset.mdrVisit));
+}
+function exportMerchDailyVisitReport(){
+ const s=window.merchDailyReport;if(!s)return;
+ const book=XLSX.utils.book_new(),matrix=merchDailyReportMatrix(s.filtered||[],s.columns,s.date,true),sheet=XLSX.utils.aoa_to_sheet(matrix);
+ sheet['!cols']=matrix[0].map((v,i)=>({wch:i===3?30:i===1?26:Math.max(14,Math.min(32,v.length+2))}));
+ XLSX.utils.book_append_sheet(book,sheet,'Visitas do dia');
+ const rows=s.filtered||[],detail=[['Data','Promotor','Loja','Produto','SKU','Unidade','Quantidade']];
+ for(const r of rows)for(const p of s.columns)if(Object.hasOwn(r.quantities,p.id))detail.push([s.date,r.name,r.storeName,p.name,p.sku||'',p.unit||'',r.quantities[p.id]]);
+ XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(detail),'Estoque por item');
+ XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['Critério','Descrição'],['Estoque','Última visita registrada por promotor e loja no dia. Campo vazio significa sem contagem.'],['Roteiro','Jornada preservada quando disponível; roteiro atual como referência nos demais casos.'],['Data','Horário de Manaus']]),'Critérios');
+ XLSX.writeFile(book,'PCA-visitas-'+s.date+'.xlsx');
+}
+function printMerchDailyVisitReport(){
+ const el=$('mdr_print');if(!el)return;const w=window.open('','_blank');if(!w)return alert('Permita janelas pop-up para imprimir.');
+ w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>PCA ERP - Visitas diárias</title><style>body{font:10px Arial;color:#203247}table{border-collapse:collapse;width:100%;font-size:8px}th,td{border:1px solid #ccc;padding:4px;text-align:left;overflow-wrap:anywhere}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}.mr-no-print{display:none}@page{size:A3 landscape;margin:10mm}</style><body><h2>PCA ERP • Relatório diário de visitas</h2>'+el.innerHTML+'</body></html>');w.document.close();w.focus();w.print();
+}
+async function renderMerchDailyVisits(c){
+ const today=merchDayDate(),date=window.mdrDate||today;
+ c.innerHTML='<div class="panel"><h3>Relatório diário de visitas</h3><div class="formgrid"><div class="field"><label>Data da visita</label><input type="date" id="mdr_date" max="'+esc(today)+'" value="'+esc(date)+'"></div><div class="field"><label>Promotor</label><select id="mdr_person"><option value="">Todos</option></select></div><div class="field"><label>Situação</label><select id="mdr_status"><option value="">Todas</option><option value="done">Atendidas</option><option value="pending">Pendentes</option></select></div></div><button class="btn green" id="mdr_search">Consultar / Atualizar</button><div id="mdr_results" style="margin-top:12px">Carregando...</div></div>';
+ $('mdr_search').onclick=()=>{window.mdrDate=$('mdr_date').value;window.mdrPerson=$('mdr_person').value;window.mdrStatus=$('mdr_status').value;render()};
+ $('mdr_person').onchange=showMerchDailyVisitReport;$('mdr_status').onchange=showMerchDailyVisitReport;
+ const out=$('mdr_results');window.merchDailyReport=null;
+ try{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today||!Number.isFinite(Date.parse(date)))throw Error('Selecione uma data válida, sem datas futuras.');
+  const weekday=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][new Date(date+'T12:00:00Z').getUTCDay()],start=date+'T04:00:00Z',end=new Date(start);end.setUTCDate(end.getUTCDate()+1);
+  const [stores,roster,assignments,attendance,visits,stockouts,products]=await Promise.all([
+   merchReportAll(()=>supabase.from('merch_stores').select('id,store_name,store_code,active').order('id')),
+   merchReportAll(()=>supabase.from('merch_promoters').select('id,name,linked_profile_id,active').order('id')),
+   merchReportAll(()=>supabase.from('merch_store_assignments').select('id,store_id,promoter_id,weekday').eq('active',true).eq('weekday',weekday).order('id')),
+   merchReportAll(()=>supabase.from('merch_attendance').select('id,promoter_id,planned_store_ids,profiles!merch_attendance_promoter_id_fkey(full_name,email)').eq('work_date',date).order('id')),
+   merchReportAll(()=>supabase.from('merch_visits').select('id,promoter_id,store_id,visited_at,submitted_at,status,stockout_at_registration,profiles!merch_visits_promoter_id_fkey(full_name,email)').gte('visited_at',start).lt('visited_at',end.toISOString()).order('id')),
+   merchReportAll(()=>supabase.from('merch_daily_stockouts').select('promoter_id,store_id,stockout').eq('work_date',date).order('promoter_id').order('store_id')),
+   merchReportAll(()=>supabase.from('products').select('id,name,sku,unit,active').order('id'))
+  ]);
+  const ids=visits.filter(v=>['registrada','aprovada'].includes(v.status)).map(v=>v.id),items=[];
+  for(let i=0;i<ids.length;i+=80)items.push(...await merchReportAll(()=>supabase.from('merch_visit_items').select('visit_id,product_id,product_name,quantity,products(name,sku,unit)').in('visit_id',ids.slice(i,i+80)).order('visit_id').order('product_id')));
+  if($('mdr_results')!==out)return;
+  const report=buildMerchDailyVisitRows({date,today,stores,roster,assignments,attendance,visits,stockouts,items,products});
+  window.merchDailyReport={...report,date};
+  const names=new Map(report.rows.map(r=>[r.person,r.name]));$('mdr_person').innerHTML='<option value="">Todos</option>'+[...names].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')).map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('');
+  $('mdr_person').value=names.has(window.mdrPerson)?window.mdrPerson:'';$('mdr_status').value=window.mdrStatus||'';showMerchDailyVisitReport();
+ }catch(e){out.textContent=e.message||'Não foi possível consultar as visitas.'}
+}
 async function renderMerchReports(c){
+ if(!canManageMerch())throw Error('Acesso restrito à gerência');
+ const type=window.merchReportType==='financeiro'?'financeiro':'visitas';
+ c.innerHTML=heading('Relatórios Merchan','Escolha entre acompanhamento diário de lojas e conferência financeira de diárias.')+'<div class="panel" style="margin:12px 0"><div class="field"><label for="merch_report_type">Tipo de relatório</label><select id="merch_report_type"><option value="visitas">Diário de visitas</option><option value="financeiro">Financeiro • diárias dos promotores</option></select></div></div><div id="merch_report_content"></div>';
+ $('merch_report_type').value=type;$('merch_report_type').onchange=()=>{window.merchReportType=$('merch_report_type').value;render()};
+ if(type==='financeiro')await renderMerchFinancialReport($('merch_report_content'));else await renderMerchDailyVisits($('merch_report_content'));
+}
+
+async function renderMerchFinancialReport(c){
  if(!canManageMerch())throw Error('Acesso restrito à gerência');
  const dateManaus=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x));
  const today=dateManaus(Date.now()),f=window.mrFilter||[today.slice(0,7)+'-01',today],who=window.mrWho||'';
