@@ -855,37 +855,75 @@ async function loadMerchDailyReportData(date,includeItems=false){
   return buildMerchDailyVisitRows({date,today,stores,roster,assignments,attendance,visits,stockouts,items,products});
 
 }
+
+function merchGoalMonthBounds(month,today){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month>today.slice(0,7))throw Error('Selecione um mês válido, sem meses futuros.');
+ const first=month+'-01',end=new Date(first+'T12:00:00Z');end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0);
+ const last=end.toISOString().slice(0,10),through=last<today?last:today;
+ return {first,last,through};
+}
+function buildMerchMonthlyGoalRows({month,today,stores,roster,assignments,attendance,visits,stockouts}){
+ const {first,last}=merchGoalMonthBounds(month,today),rows=[];
+ const group=(data,key)=>{const m=new Map();for(const r of data){const k=key(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return m};
+ const att=group(attendance,a=>a.work_date),vs=group(visits,v=>merchDayDate(v.visited_at)),so=group(stockouts,s=>s.work_date),byWeek=group(assignments,a=>a.weekday);
+ const weekdays=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+ for(let d=new Date(first+'T12:00:00Z');d<=new Date(last+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1)){
+  const date=d.toISOString().slice(0,10),future=date>today;
+  const result=buildMerchDailyVisitRows({date,today,stores,roster,assignments:byWeek.get(weekdays[d.getUTCDay()])||[],attendance:future?[]:att.get(date)||[],visits:future?[]:vs.get(date)||[],stockouts:future?[]:so.get(date)||[],items:[],products:[]});
+  for(const r of result.rows)rows.push({...r,date,future,status:future?'Programada':r.status,source:future?'Roteiro atual (projeção)':r.source});
+ }
+ return {rows,first,last};
+}
+async function loadMerchMonthlyGoalData(month){
+ const today=merchDayDate(),{first,through}=merchGoalMonthBounds(month,today),start=first+'T04:00:00Z',end=new Date(through+'T04:00:00Z');end.setUTCDate(end.getUTCDate()+1);
+ const [stores,roster,assignments,attendance,visits,stockouts]=await Promise.all([
+  merchReportAll(()=>supabase.from('merch_stores').select('id,store_name,store_code,active').order('id')),
+  merchReportAll(()=>supabase.from('merch_promoters').select('id,name,linked_profile_id,active').order('id')),
+  merchReportAll(()=>supabase.from('merch_store_assignments').select('id,store_id,promoter_id,weekday').eq('active',true).order('id')),
+  merchReportAll(()=>supabase.from('merch_attendance').select('id,promoter_id,work_date,planned_store_ids,profiles!merch_attendance_promoter_id_fkey(full_name,email)').gte('work_date',first).lte('work_date',through).order('id')),
+  merchReportAll(()=>supabase.from('merch_visits').select('id,promoter_id,store_id,visited_at,submitted_at,status,stockout_at_registration,profiles!merch_visits_promoter_id_fkey(full_name,email)').gte('visited_at',start).lt('visited_at',end.toISOString()).order('id')),
+  merchReportAll(()=>supabase.from('merch_daily_stockouts').select('promoter_id,store_id,work_date,stockout').gte('work_date',first).lte('work_date',through).order('work_date').order('promoter_id').order('store_id'))
+ ]);
+ return buildMerchMonthlyGoalRows({month,today,stores,roster,assignments,attendance,visits,stockouts});
+}
+function merchGoalPercent(p){return p===null?'—':p.toLocaleString('pt-BR')+'%'}
+function merchGoalPeriodLabel(state){return state.mode==='month'?'Mês '+state.date.split('-').reverse().join('/'):'Dia '+state.date.split('-').reverse().join('/')}
+
 function merchGoalSummary(rows){
- const planned=rows.filter(r=>r.planned),realized=planned.filter(r=>r.attended),pending=planned.filter(r=>!r.attended),extra=rows.filter(r=>!r.planned&&r.attended);
- return {meta:planned.length,realized:realized.length,pending:pending.length,extra:extra.length,percent:planned.length?Math.round(realized.length/planned.length*1000)/10:null,realizedRows:realized,pendingRows:pending,extraRows:extra};
+ const planned=rows.filter(r=>r.planned),realized=planned.filter(r=>r.attended&&!r.future),pending=planned.filter(r=>!r.attended&&!r.future),future=planned.filter(r=>r.future),extra=rows.filter(r=>!r.planned&&r.attended&&!r.future),elapsed=realized.length+pending.length;
+ return {meta:planned.length,realized:realized.length,pending:pending.length,future:future.length,elapsed,extra:extra.length,percent:planned.length?Math.round(realized.length/planned.length*1000)/10:null,elapsedPercent:elapsed?Math.round(realized.length/elapsed*1000)/10:null,realizedRows:realized,pendingRows:pending,futureRows:future,extraRows:extra};
 }
 function merchGoalByPerson(rows){
  const people=new Map();for(const r of rows){if(!people.has(r.person))people.set(r.person,{id:r.person,name:r.name,rows:[]});people.get(r.person).rows.push(r)}
  return [...people.values()].map(p=>({...p,...merchGoalSummary(p.rows)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
-function drawMerchGoalChart(canvas,summary,date,personLabel){
+function drawMerchGoalChart(canvas,summary,date,personLabel,mode='day'){
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Gráfico indisponível neste navegador.');
- const W=1000,H=420;canvas.width=W;canvas.height=H;
+ const W=1000,H=mode==='month'?510:420;canvas.width=W;canvas.height=H;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#203247';ctx.font='bold 30px Arial';ctx.fillText('Realizado x Meta de visitas',40,48);
  ctx.font='20px Arial';ctx.fillStyle='#617488';const label=date.split('-').reverse().join('/')+' • '+personLabel;ctx.fillText(label.length>95?label.slice(0,92)+'...':label,40,80);
- const bars=[['Meta',summary.meta,'#527795'],['Realizadas',summary.realized,'#17845b'],['Pendentes',summary.pending,'#c28b25']],max=Math.max(1,summary.meta,summary.realized,summary.pending);
+ const bars=[['Meta',summary.meta,'#527795'],['Realizadas',summary.realized,'#17845b'],['Pendentes',summary.pending,'#c28b25']];if(mode==='month')bars.push(['Programadas',summary.future,'#8c9bad']);const max=Math.max(1,summary.meta,summary.realized,summary.pending,summary.future||0);
  bars.forEach(([name,n,color],i)=>{const y=117+i*80;ctx.fillStyle='#203247';ctx.font='bold 22px Arial';ctx.fillText(name,40,y+26);ctx.fillStyle='#edf1f5';ctx.fillRect(205,y,690,38);ctx.fillStyle=color;ctx.fillRect(205,y,690*n/max,38);ctx.fillStyle='#203247';ctx.textAlign='right';ctx.fillText(String(n),958,y+27);ctx.textAlign='left'});
- ctx.fillStyle='#203247';ctx.font='bold 22px Arial';ctx.fillText('Atingimento: '+(summary.percent===null?'Sem meta':summary.percent.toLocaleString('pt-BR')+'%')+'   |   Fora do roteiro: '+summary.extra,40,390);
+ ctx.fillStyle='#203247';ctx.font='bold 22px Arial';ctx.fillText('Atingimento: '+(summary.percent===null?'Sem meta':summary.percent.toLocaleString('pt-BR')+'%')+'   |   Fora do roteiro: '+summary.extra,40,H-30);
 }
 function merchGoalDetailMatrix(rows,date){
- return [['Data','Promotor','Código da loja','Loja','Roteiro','Situação','Horário','Ruptura'],...rows.map(r=>[date,r.name,r.storeCode,r.storeName,r.source,r.status,r.visitedAt?merchDailyReportTime(r.visitedAt):'',r.attended?(r.rupture?'Sim':'Não'):r.rupture?'Informada (pendente)':'—'])];
+ return [['Data','Promotor','Código da loja','Loja','Roteiro','Situação','Horário','Ruptura'],...rows.map(r=>[r.date||date,r.name,r.storeCode,r.storeName,r.source,r.status,r.visitedAt?merchDailyReportTime(r.visitedAt):'',r.attended?(r.rupture?'Sim':'Não'):r.rupture?'Informada (pendente)':'—'])];
 }
 function merchGoalTable(rows,date){
  const [headers,...data]=merchGoalDetailMatrix(rows,date);
  return '<div class="tablewrap"><table><thead><tr>'+headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+(data.length?data.map(line=>'<tr>'+line.map(v=>'<td>'+esc(String(v??''))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'">Nenhuma loja nesta situação.</td></tr>')+'</tbody></table></div>';
 }
+
 function showMerchGoalDashboard(state,host){
  if(!state||!host||$('mgd_panel')!==host)return;
- const selected=$('mgd_person').value,rows=state.rows.filter(r=>!selected||r.person===selected),summary=merchGoalSummary(rows),people=merchGoalByPerson(rows);
+ const selected=$('mgd_person').value,rows=state.rows.filter(r=>!selected||r.person===selected),summary=merchGoalSummary(rows),people=merchGoalByPerson(rows),monthly=state.mode==='month';
  state.summary=summary;state.people=people;state.selected=selected;state.personLabel=$('mgd_person').selectedOptions[0]?.textContent||'Todos os promotores';
- const pct=summary.percent===null?'—':summary.percent.toLocaleString('pt-BR')+'%';
- $('mgd_result').innerHTML='<div class="cards">'+metric('Meta de visitas',summary.meta,'Lojas previstas no roteiro')+metric('Realizadas',summary.realized,'Dentro do roteiro')+metric('Pendentes',summary.pending,'Previstas não concluídas')+metric('Atingimento',pct,'Realizadas ÷ meta')+metric('Fora do roteiro',summary.extra,'Realizadas adicionais')+'</div><canvas id="mgd_chart" role="img" aria-label="Meta, realizadas e pendentes" style="width:100%;height:auto;display:block;margin:12px 0;border:1px solid #dbe5ed;border-radius:10px"></canvas><div class="actions"><button type="button" class="btn light" id="mgd_xlsx">Exportar relatório Excel</button><button type="button" class="btn light" id="mgd_png">Baixar gráfico PNG</button><button type="button" class="btn light" id="mgd_pdf">Imprimir / PDF com gráfico</button></div><div id="mgd_details"><h3>Realizado x meta por promotor</h3><div class="tablewrap"><table><thead><tr><th>Promotor</th><th>Meta</th><th>Realizadas</th><th>Pendentes</th><th>Atingimento</th><th>Extras</th></tr></thead><tbody>'+(people.length?people.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.meta+'</td><td>'+p.realized+'</td><td>'+p.pending+'</td><td>'+(p.percent===null?'—':p.percent.toLocaleString('pt-BR')+'%')+'</td><td>'+p.extra+'</td></tr>').join(''):'<tr><td colspan="6">Sem visitas ou roteiro nesta data.</td></tr>')+'</tbody></table></div><h3>Visitas pendentes ('+summary.pending+')</h3>'+merchGoalTable(summary.pendingRows,state.date)+'<h3>Visitas realizadas no roteiro ('+summary.realized+')</h3>'+merchGoalTable(summary.realizedRows,state.date)+'<h3>Realizadas fora do roteiro ('+summary.extra+')</h3>'+merchGoalTable(summary.extraRows,state.date)+'</div><p class="note">Meta = vínculos únicos de loja e promotor previstos. Visitas registradas ou aprovadas contam como realizadas; rascunhos não contam. Roteiro preservado na jornada quando disponível; em datas anteriores sem histórico, usa-se o roteiro atual como referência.</p>';
- const chart=$('mgd_chart');drawMerchGoalChart(chart,summary,state.date,state.personLabel);
+ const byDay=new Map();for(const r of rows){const day=r.date||state.date;if(!byDay.has(day))byDay.set(day,[]);byDay.get(day).push(r)}state.daily=[...byDay].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,rs])=>({date,...merchGoalSummary(rs)}));
+ const header='<tr><th>Promotor</th><th>Meta</th><th>Realizadas</th><th>Pendentes</th>'+(monthly?'<th>Programadas</th>':'')+'<th>Atingimento</th><th>Extras</th></tr>';
+ const personRows=people.length?people.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.meta+'</td><td>'+p.realized+'</td><td>'+p.pending+'</td>'+(monthly?'<td>'+p.future+'</td>':'')+'<td>'+merchGoalPercent(p.percent)+'</td><td>'+p.extra+'</td></tr>').join(''):'<tr><td colspan="7">Sem visitas ou roteiro neste período.</td></tr>';
+ const evolution=monthly?'<details style="margin:12px 0"><summary style="cursor:pointer;font-weight:700">Acompanhamento por dia do mês</summary><div class="tablewrap"><table><thead><tr><th>Dia</th><th>Meta</th><th>Realizadas</th><th>Pendentes</th><th>Programadas</th><th>Atingimento</th></tr></thead><tbody>'+state.daily.map(d=>'<tr><td>'+esc(d.date.split('-').reverse().join('/'))+'</td><td>'+d.meta+'</td><td>'+d.realized+'</td><td>'+d.pending+'</td><td>'+d.future+'</td><td>'+merchGoalPercent(d.percent)+'</td></tr>').join('')+'</tbody></table></div></details>':'';
+ $('mgd_result').innerHTML='<h3>'+esc(merchGoalPeriodLabel(state))+'</h3><div class="cards">'+metric(monthly?'Meta mensal':'Meta diária',summary.meta,'Visitas previstas no período')+metric('Realizadas',summary.realized,'Dentro do roteiro')+metric('Pendentes',summary.pending,monthly?'Previstas até hoje, não concluídas':'Previstas não concluídas')+(monthly?metric('Programadas',summary.future,'Visitas dos próximos dias'):'')+metric('Atingimento',merchGoalPercent(summary.percent),'Realizadas ÷ meta total')+(monthly?metric('Atingimento até hoje',merchGoalPercent(summary.elapsedPercent),'Realizadas ÷ previstas até hoje'):'')+metric('Fora do roteiro',summary.extra,'Realizadas adicionais')+'</div><canvas id="mgd_chart" role="img" aria-label="Meta, realizadas, pendentes e programadas" style="width:100%;height:auto;display:block;margin:12px 0;border:1px solid #dbe5ed;border-radius:10px"></canvas><div class="actions"><button type="button" class="btn light" id="mgd_xlsx">Exportar relatório Excel</button><button type="button" class="btn light" id="mgd_png">Baixar gráfico PNG</button><button type="button" class="btn light" id="mgd_pdf">Imprimir / PDF com gráfico</button></div><div id="mgd_details"><h3>Realizado x meta por promotor</h3><div class="tablewrap"><table><thead>'+header+'</thead><tbody>'+personRows+'</tbody></table></div>'+evolution+'<details open><summary><b>Visitas pendentes ('+summary.pending+')</b></summary>'+merchGoalTable(summary.pendingRows,state.date)+'</details><details '+(monthly?'':'open')+'><summary><b>Visitas realizadas no roteiro ('+summary.realized+')</b></summary>'+merchGoalTable(summary.realizedRows,state.date)+'</details>'+(monthly?'<details><summary><b>Visitas programadas ('+summary.future+')</b></summary>'+merchGoalTable(summary.futureRows,state.date)+'</details>':'')+'<details><summary><b>Realizadas fora do roteiro ('+summary.extra+')</b></summary>'+merchGoalTable(summary.extraRows,state.date)+'</details></div><p class="note">Meta = combinações de data, loja e promotor previstas. Uma loja visitada em dias diferentes conta uma vez por dia e promotor. Rascunhos não contam. Visitas futuras são projeções do roteiro atual; histórico sem roteiro preservado também usa o roteiro atual como referência.</p>';
+ const chart=$('mgd_chart');drawMerchGoalChart(chart,summary,state.date,state.personLabel,state.mode);
  $('mgd_xlsx').onclick=()=>exportMerchGoalExcel(state);
  $('mgd_png').onclick=()=>{const a=document.createElement('a');a.download='PCA-meta-visitas-'+state.date+'.png';a.href=chart.toDataURL('image/png');a.click()};
  $('mgd_pdf').onclick=()=>printMerchGoalReport(state,chart);
@@ -893,22 +931,26 @@ function showMerchGoalDashboard(state,host){
 function exportMerchGoalExcel(state){
  const s=state.summary,book=XLSX.utils.book_new();
  function sheet(name,matrix){const ws=XLSX.utils.aoa_to_sheet(matrix);ws['!cols']=matrix[0].map((_,i)=>({wch:i===1||i===3?30:22}));XLSX.utils.book_append_sheet(book,ws,name)}
- sheet('Resumo',[['Data','Filtro','Meta','Realizadas','Pendentes','Atingimento (%)','Extras'],[state.date,state.personLabel,s.meta,s.realized,s.pending,s.percent,s.extra],[],['Promotor','Meta','Realizadas','Pendentes','Atingimento (%)','Extras'],...state.people.map(p=>[p.name,p.meta,p.realized,p.pending,p.percent,p.extra])]);
+ sheet('Resumo',[['Período','Filtro','Meta','Realizadas','Pendentes','Programadas','Atingimento (%)','Meta até hoje','Atingimento até hoje (%)','Extras'],[state.date,state.personLabel,s.meta,s.realized,s.pending,s.future,s.percent,s.elapsed,s.elapsedPercent,s.extra],[],['Promotor','Meta','Realizadas','Pendentes','Programadas','Atingimento (%)','Extras'],...state.people.map(p=>[p.name,p.meta,p.realized,p.pending,p.future,p.percent,p.extra])]);
  sheet('Pendentes',merchGoalDetailMatrix(s.pendingRows,state.date));sheet('Realizadas',merchGoalDetailMatrix(s.realizedRows,state.date));sheet('Fora do roteiro',merchGoalDetailMatrix(s.extraRows,state.date));
- sheet('Critérios',[['Meta','Vínculos únicos de loja e promotor previstos'],['Realizadas','Visitas registradas ou aprovadas no roteiro'],['Histórico','Roteiro preservado na jornada quando disponível; roteiro atual como referência nos demais casos'],['Gráfico','Exporte o PNG ou use Imprimir / PDF com gráfico no Dashboard']]);
+ if(state.mode==='month'){sheet('Programadas',merchGoalDetailMatrix(s.futureRows,state.date));sheet('Por dia',[['Data','Meta','Realizadas','Pendentes','Programadas','Atingimento (%)','Extras'],...state.daily.map(d=>[d.date,d.meta,d.realized,d.pending,d.future,d.percent,d.extra])])}
+ sheet('Critérios',[['Meta','Combinações únicas de data, loja e promotor previstas'],['Realizadas','Visitas registradas ou aprovadas no roteiro'],['Pendentes','Visitas previstas até hoje não concluídas'],['Programadas','Visitas previstas em dias futuros'],['Histórico e projeção','Roteiro preservado na jornada quando disponível; roteiro atual como referência nos demais casos'],['Gráfico','Exporte o PNG ou use Imprimir / PDF com gráfico no Dashboard']]);
  XLSX.writeFile(book,'PCA-meta-visitas-'+state.date+'.xlsx');
 }
 function printMerchGoalReport(state,chart){
  const details=$('mgd_details');if(!details)return;const w=window.open('','_blank');if(!w)return alert('Permita janelas pop-up para imprimir.');
- w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>PCA ERP - Realizado x Meta</title><style>body{font:12px Arial;color:#203247}img{width:100%;max-width:920px}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #ccc;padding:5px;text-align:left}th{background:#eee}tr{break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:12mm}</style></head><body><h2>PCA ERP • Realizado x Meta</h2><img alt="Gráfico de visitas" src="'+chart.toDataURL('image/png')+'">'+details.innerHTML+'<p>Roteiro da jornada quando disponível; roteiro atual como referência nos demais casos. Horário de Manaus.</p></body></html>');w.document.close();const img=w.document.querySelector('img');if(img?.complete){w.focus();w.print()}else if(img){img.onload=()=>{w.focus();w.print()};img.onerror=()=>{w.focus();w.print()}}
+ w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>PCA ERP - Realizado x Meta</title><style>body{font:12px Arial;color:#203247}img{width:100%;max-width:920px}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #ccc;padding:5px;text-align:left}th{background:#eee}tr{break-inside:avoid}thead{display:table-header-group}details{display:block;margin:12px 0}summary{font-weight:bold}@page{size:A4 landscape;margin:12mm}</style></head><body><h2>PCA ERP • Realizado x Meta</h2><img alt="Gráfico de visitas" src="'+chart.toDataURL('image/png')+'">'+details.innerHTML+'<p>Roteiro da jornada quando disponível; roteiro atual como referência nos demais casos. Horário de Manaus.</p></body></html>');w.document.close();w.document.querySelectorAll('details').forEach(d=>d.open=true);const img=w.document.querySelector('img');if(img?.complete){w.focus();w.print()}else if(img){img.onload=()=>{w.focus();w.print()};img.onerror=()=>{w.focus();w.print()}}
 }
+
 async function renderMerchGoalDashboard(host){
- if(!host||!canManageMerch())return;const today=merchDayDate(),date=window.mgdDate||today;
- host.innerHTML='<h2 style="font-size:19px;margin:0 0 8px">Realizado x Meta de visitas</h2><p class="note">Acompanhe a execução diária e exporte as visitas realizadas, pendentes e o gráfico.</p><div class="formgrid"><div class="field"><label for="mgd_date">Data</label><input id="mgd_date" type="date" value="'+esc(date)+'" max="'+esc(today)+'"></div><div class="field"><label for="mgd_person">Promotor</label><select id="mgd_person"><option value="">Todos os promotores</option></select></div></div><button type="button" class="btn green" id="mgd_refresh">Consultar / Atualizar</button><div id="mgd_result" style="margin-top:12px">Carregando indicadores...</div>';
- const out=$('mgd_result');$('mgd_refresh').onclick=()=>{window.mgdDate=$('mgd_date').value;window.mgdPerson=$('mgd_person').value;renderMerchGoalDashboard(host)};
+ if(!host||!canManageMerch())return;const today=merchDayDate(),mode=window.mgdMode==='month'?'month':'day',monthly=mode==='month',date=monthly?(window.mgdMonth||today.slice(0,7)):(window.mgdDate||today);
+ host.innerHTML='<h2 style="font-size:19px;margin:0 0 8px">Realizado x Meta de visitas</h2><p class="note">Acompanhe a meta diária ou mensal e exporte as visitas realizadas, pendentes e o gráfico.</p><div class="formgrid"><div class="field"><label for="mgd_mode">Visão da meta</label><select id="mgd_mode"><option value="day">Meta diária</option><option value="month">Meta mensal</option></select></div><div class="field"><label for="mgd_date">'+(monthly?'Mês':'Data')+'</label><input id="mgd_date" type="'+(monthly?'month':'date')+'" value="'+esc(date)+'" max="'+esc(monthly?today.slice(0,7):today)+'"></div><div class="field"><label for="mgd_person">Promotor</label><select id="mgd_person"><option value="">Todos os promotores</option></select></div></div><button type="button" class="btn green" id="mgd_refresh">Consultar / Atualizar</button><div id="mgd_result" style="margin-top:12px">Carregando indicadores...</div>';
+ const out=$('mgd_result');$('mgd_mode').value=mode;
+ $('mgd_mode').onchange=()=>{window.mgdMode=$('mgd_mode').value;renderMerchGoalDashboard(host)};
+ $('mgd_refresh').onclick=()=>{if(monthly)window.mgdMonth=$('mgd_date').value;else window.mgdDate=$('mgd_date').value;window.mgdPerson=$('mgd_person').value;renderMerchGoalDashboard(host)};
  try{
-  const report=await loadMerchDailyReportData(date,false);if($('mgd_result')!==out)return;
-  const state={date,rows:report.rows},names=merchGoalByPerson(report.rows);
+  const report=monthly?await loadMerchMonthlyGoalData(date):await loadMerchDailyReportData(date,false);if($('mgd_result')!==out)return;
+  const state={date,mode,rows:report.rows},names=merchGoalByPerson(report.rows);
   $('mgd_person').innerHTML='<option value="">Todos os promotores</option>'+names.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
   $('mgd_person').value=names.some(p=>p.id===window.mgdPerson)?window.mgdPerson:'';
   $('mgd_person').onchange=()=>{window.mgdPerson=$('mgd_person').value;showMerchGoalDashboard(state,host)};
