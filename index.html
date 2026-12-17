@@ -263,9 +263,9 @@ function msg(id,text,cls=''){const el=$(id);el.className=cls;el.textContent=text
 function show(which){['authscreen','pending_screen','modulepickerscreen','appscreen','mobilebar'].forEach(id=>$(id).classList.add('hidden'));$(which).classList.remove('hidden');if(which==='appscreen')$('mobilebar').classList.remove('hidden')}
 function toggleAuthMode(){signupMode=!signupMode;$('auth_name_wrap').classList.toggle('hidden',!signupMode);$('auth_submit').textContent=signupMode?'Criar conta':'Entrar';$('toggle_signup').textContent=signupMode?'Já tenho conta':'Criar primeiro acesso';$('authsubtitle').textContent=signupMode?'Cadastre o primeiro acesso do Administrador PCA.':'Entre para acessar a gestão da empresa.';msg('auth_msg','')}
 $('toggle_signup').onclick=toggleAuthMode;
-$('auth_submit').onclick=async()=>{const email=$('auth_email').value.trim().toLowerCase(),password=$('auth_password').value;msg('auth_msg','');if(!email||!password)return msg('auth_msg','Informe e-mail e senha.','error');$('auth_submit').disabled=true;try{if(signupMode){const full_name=$('auth_name').value.trim();if(!full_name)return msg('auth_msg','Informe seu nome completo.','error');if(password.length<10)return msg('auth_msg','Use uma senha com pelo menos 10 caracteres.','error');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name}}});if(error)throw error;if(data.session){session=data.session;await checkUser()}else{msg('auth_msg','Cadastro iniciado. Confirme seu e-mail pelo link recebido. Depois volte para esta página e entre com sua senha.','success')}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;await checkUser()}}catch(e){msg('auth_msg',e.message||'Não foi possível autenticar.','error')}finally{$('auth_submit').disabled=false}};
+$('auth_submit').onclick=async()=>{const email=$('auth_email').value.trim().toLowerCase(),password=$('auth_password').value;msg('auth_msg','');if(!email||!password)return msg('auth_msg','Informe e-mail e senha.','error');$('auth_submit').disabled=true;try{if(signupMode){const full_name=$('auth_name').value.trim();if(!full_name)return msg('auth_msg','Informe seu nome completo.','error');if(password.length<10)return msg('auth_msg','Use uma senha com pelo menos 10 caracteres.','error');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name}}});if(error)throw error;if(data.session){acceptPcaSession(data.session);await checkUser()}else{msg('auth_msg','Cadastro iniciado. Confirme seu e-mail pelo link recebido. Depois volte para esta página e entre com sua senha.','success')}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;acceptPcaSession(data.session);await checkUser()}}catch(e){msg('auth_msg',e.message||'Não foi possível autenticar.','error')}finally{$('auth_submit').disabled=false}};
 $('forgot_password').onclick=async()=>{const email=$('auth_email').value.trim();if(!email)return msg('auth_msg','Informe seu e-mail para receber o link de redefinição.','error');const {error}=await supabase.auth.resetPasswordForEmail(email);msg('auth_msg',error?error.message:'Se o endereço estiver cadastrado, você receberá um link para redefinir a senha.','success')};
-$('logout').onclick=$('pending_logout').onclick=async()=>{await supabase.auth.signOut();session=null;profile=null;moduleAccess=null;activeModule=null;show('authscreen')};
+$('logout').onclick=$('pending_logout').onclick=()=>window.logoutPca();
 
 
 function availablePcaModules(){const a=moduleAccess||{},admin=profile?.role==='administrador',list=[];if(admin||a.access_sales)list.push('sales');if(admin||a.access_merch)list.push('merch');return list}
@@ -274,10 +274,71 @@ function showModulePicker(){const modules=availablePcaModules();if(!modules.leng
 function applyModuleNavigation(){const role=profile?.role;let items=[];if(activeModule==='merch'){items=[['merch_dashboard','▦　Visão geral'],['merch_attendance','🕘　Presença'],['merch_visits','📸　Visitas'],['merch_stores','▣　Lojas'],['merch_stock','▤　Estoque por loja']];if(canManageMerch())items.push(['merch_promoters','♙　Cadastro de promotores'],['merch_reports','▤　Relatórios'])}else{items=[['dashboard','▦　Visão geral']];if(['administrador','gerente','supervisor','vendedor'].includes(role))items.push(['pedidos','▤　Pedidos'],['orcamentos','▧　Orçamentos'],['clientes','♙　Clientes']);if(['administrador','gerente','supervisor','estoque'].includes(role))items.push(['produtos','▣　Produtos e estoque']);if(['administrador','gerente','financeiro'].includes(role))items.push(['financeiro','＄　Financeiro']);if(['administrador','gerente','supervisor','vendedor'].includes(role))items.push(['relatorios','▥　Relatórios']);if(role==='administrador')items.push(['usuarios','⚙　Acessos'],['importacao','⇧　Importação em massa']);if(['administrador','gerente','supervisor','financeiro'].includes(role))items.push(['notas_fiscais','▣　Faturamento / NF'])}const markup=items.map(([key,label])=>`<button data-page="${key}">${label}</button>`).join('');$('sidenav').innerHTML=markup;$('mobilebar').innerHTML=items.map(([key,label])=>`<button data-page="${key}">${label.replace(/^.{1,2}\\s+/,'')}</button>`).join('');$('switchmodule').classList.toggle('hidden',availablePcaModules().length<2);$('crumb').textContent=activeModule==='merch'?'Merchan':'ERP / Vendas'}
 window.enterModule=(key)=>{if(!availablePcaModules().includes(key))return alert('Este sistema não está liberado para o seu usuário.');activeModule=key;applyModuleNavigation();show('appscreen');$('username').textContent=profile?.full_name||session?.user?.email||'Usuário PCA';$('sideuser').textContent=(profile?.role||'').toUpperCase()+' • '+moduleName(key);$('avatar').textContent=(profile?.full_name||'P').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();go(key==='merch'?'merch_dashboard':'dashboard')};
 window.switchModule=()=>showModulePicker();
-window.logoutPca=async()=>{await supabase.auth.signOut();session=null;profile=null;moduleAccess=null;activeModule=null;show('authscreen')};
 
-async function checkUser(){if(!session){show('authscreen');return}const {data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(error)throw error;profile=data;if(!profile){show('pending_screen');$('pending_msg').textContent='Seu perfil ainda está sendo criado. Saia e entre novamente em instantes.';return}if(!profile.active){if(session.user.email?.toLowerCase()==='pedroazevedo965@gmail.com'){show('pending_screen');$('pending_msg').innerHTML='Seu e-mail foi autorizado como primeiro administrador. <button class="btn green block" id="claimadmin" style="margin-top:14px">Ativar Administrador PCA</button><div id="claimmsg" class="loginhint"></div>'; $('claimadmin').onclick=claimAdmin}else{show('pending_screen');$('pending_msg').textContent='Sua conta foi criada, mas aguarda liberação do Administrador PCA.'}return}const {data:access,error:accessError}=await supabase.from('user_module_access').select('*').eq('user_id',profile.id).maybeSingle();if(accessError)throw accessError;moduleAccess=access||{access_sales:profile.role==='administrador',access_merch:profile.role==='administrador',merch_role:profile.role==='administrador'?'gerencia':'promotor'};showModulePicker()}
-async function claimAdmin(){const {error}=await supabase.rpc('pca_claim_first_admin',{p_email:session.user.email});if(error){$('claimmsg').textContent=error.message;return}await checkUser()}
+let pcaLoadedUser=null,pcaAuthLoading=null,pcaAuthEpoch=0,pcaLogoutBusy=false;
+function resetPcaAuthView(){
+ pcaAuthEpoch++;pcaLoadedUser=null;pcaAuthLoading=null;profile=null;moduleAccess=null;activeModule=null;page='dashboard';editing=null;formKind=null;orderLines=[];
+ stopMerchLiveCamera();window.closeMerchModal(true);
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ document.querySelectorAll('.modalback').forEach(d=>d.style.display='none');
+ for(const id of ['view','formfields','dynamicitems','docbody','merchmodalbody','merchviewbody','modulecards'])$(id).innerHTML='';
+ $('auth_password').value='';show('authscreen');
+}
+function acceptPcaSession(next){
+ const previous=session?.user?.id||pcaLoadedUser||pcaAuthLoading?.userId,nextId=next?.user?.id||null;
+ session=next||null;
+ if(previous&&previous!==nextId)resetPcaAuthView();
+ if(!nextId){show('authscreen');return false}
+ return true;
+}
+window.logoutPca=async()=>{
+ if(pcaLogoutBusy)return;pcaLogoutBusy=true;
+ try{
+  const {error}=await supabase.auth.signOut();
+  if(error)throw error;
+  acceptPcaSession(null);
+ }catch(e){alert(e.message||'Não foi possível sair. Tente novamente.')}
+ finally{pcaLogoutBusy=false}
+};
+async function checkUser(force=false){
+ const user=session?.user;if(!user){show('authscreen');return}
+ if(!force&&pcaLoadedUser===user.id)return;
+ if(pcaAuthLoading?.userId===user.id)return pcaAuthLoading.promise;
+ const epoch=pcaAuthEpoch,valid=()=>session?.user?.id===user.id&&pcaAuthEpoch===epoch;
+ const task=(async()=>{
+  const {data,error}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!valid())return;if(error)throw error;
+  if(!data||!data.active){
+   profile=data;moduleAccess=null;activeModule=null;
+   show('pending_screen');
+   if(!profile)$('pending_msg').textContent='Seu perfil ainda está sendo criado. Saia e entre novamente em instantes.';
+   else if(user.email?.toLowerCase()==='pedroazevedo965@gmail.com'){$('pending_msg').innerHTML='Seu e-mail foi autorizado como primeiro administrador. <button class="btn green block" id="claimadmin" style="margin-top:14px">Ativar Administrador PCA</button><div id="claimmsg" class="loginhint"></div>'; $('claimadmin').onclick=claimAdmin}
+   else $('pending_msg').textContent='Sua conta foi criada, mas aguarda liberação do Administrador PCA.';
+   pcaLoadedUser=user.id;return;
+  }
+  const {data:access,error:accessError}=await supabase.from('user_module_access').select('*').eq('user_id',user.id).maybeSingle();if(!valid())return;if(accessError)throw accessError;
+  profile=data;moduleAccess=access||{access_sales:profile.role==='administrador',access_merch:profile.role==='administrador',merch_role:profile.role==='administrador'?'gerencia':'promotor'};
+  pcaLoadedUser=user.id;showModulePicker();
+ })();
+ const loading={userId:user.id,promise:task};pcaAuthLoading=loading;
+ try{return await task}finally{if(pcaAuthLoading===loading)pcaAuthLoading=null}
+}
+function handlePcaAuthEvent(event,next){
+ // The SDK may emit SIGNED_IN again on tab focus and TOKEN_REFRESHED on rotation.
+ // Update the token, but never rebuild the current screen for the same loaded user.
+ if(event==='SIGNED_OUT'){acceptPcaSession(null);return}
+ if(!next?.user?.id){if(event==='INITIAL_SESSION'&&!session)show('authscreen');return}
+ if(!acceptPcaSession(next))return;
+ if(pcaLoadedUser===next.user.id||pcaPasswordBusy||pcaLogoutBusy)return;
+ const userId=next.user.id,epoch=pcaAuthEpoch;
+ setTimeout(()=>{
+  if(session?.user?.id!==userId||pcaAuthEpoch!==epoch||pcaLogoutBusy)return;
+  checkUser().catch(e=>{
+   if(session?.user?.id!==userId||pcaAuthEpoch!==epoch||pcaLoadedUser===userId)return;
+   show('authscreen');msg('auth_msg','Não foi possível carregar seu acesso. '+(e.message||'Verifique a conexão e tente novamente.'),'error');
+  })
+ },0)
+}
+async function claimAdmin(){const {error}=await supabase.rpc('pca_claim_first_admin',{p_email:session.user.email});if(error){$('claimmsg').textContent=error.message;return}await checkUser(true)}
 
 let pcaPasswordBusy=false;
 function clearPcaPassword(){for(const id of ['pca_password_current','pca_password_new','pca_password_confirm']){$(id).value='';$(id).type='password'}$('pca_password_show').checked=false;msg('pca_password_msg','')}
@@ -309,7 +370,7 @@ async function savePcaPassword(){
 }
 $('pca_password_form').onsubmit=e=>{e.preventDefault();savePcaPassword()};
 
-supabase.auth.onAuthStateChange((_event,s)=>{session=s;if(pcaPasswordBusy&&s)return;setTimeout(()=>checkUser().catch(e=>{show('authscreen');msg('auth_msg',e.message,'error')}),0)});
+
 const labels={dashboard:'Visão geral',pedidos:'Pedidos',orcamentos:'Orçamentos',clientes:'Clientes',produtos:'Produtos e estoque',financeiro:'Financeiro',relatorios:'Relatórios',usuarios:'Acessos',importacao:'Importação em massa',notas_fiscais:'Faturamento / Notas fiscais',merch_dashboard:'Dashboard Merchan',merch_attendance:'Presença diária',merch_visits:'Visitas',merch_stores:'Lojas',merch_stock:'Estoque por loja',merch_promoters:'Cadastro de promotores',merch_reports:'Relatórios'};
 function go(p){page=p;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('crumb').textContent=labels[p];render().catch(e=>{ $('view').innerHTML='<div class="panel"><b>Não foi possível carregar esta tela.</b><p class="error"></p></div>'; $('view').querySelector('.error').textContent=e.message})}
 $('sidenav').onclick=e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)};$('mobilebar').onclick=e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)};
@@ -1759,5 +1820,5 @@ window.printDocument=async(kind,id)=>{const w=window.open('','_blank');if(!w){al
 window.saveDefaultCommissionRate=async()=>{if(!isAdmin())return alert('Somente o Administrador PCA pode alterar a taxa padrão.');const input=$('default_commission_rate'),rate=Number(input?.value);if(!Number.isFinite(rate)||rate<0||rate>100)return alert('Informe uma taxa entre 0 e 100%.');const {error}=await supabase.from('company_settings').update({default_commission_rate:rate,updated_at:new Date().toISOString()}).eq('id',1);if(error)return alert(error.message);defaultCommissionRate=rate;alert('Taxa padrão atualizada. Ela será aplicada aos novos pedidos; pedidos anteriores manterão a taxa já gravada.');await render()};
 window.openForm=openForm;window.editRecord=async(kind,id)=>{const table=kind==='clientes'?'customers':'products';const {data,error}=await supabase.from(table).select('*').eq('id',id).single();if(error)return alert(error.message);await openForm(kind);for(const [k,v] of Object.entries(data)){const el=$('recordform').elements.namedItem(k);if(el)el.value=v??''}$('recordform').dataset.editTable=table;$('recordform').dataset.editId=id;$('modtitle').textContent='Editar '+(kind==='clientes'?'cliente':'produto')};
 window.openInvoiceForOrder=id=>openForm('notas_fiscais',id).catch(e=>alert(e.message||'Não foi possível abrir o registro da NF.'));window.confirmOrder=async id=>{if(!confirm('Confirmar este pedido? Nenhum lançamento financeiro será criado neste momento. A conta a receber e a baixa de estoque serão geradas somente após o registro da NF emitida em Faturamento / Notas fiscais.'))return;const {error}=await supabase.from('orders').update({status:'confirmado'}).eq('id',id);if(error)alert(error.message);else await render()};window.cancelOrder=async id=>{if(!confirm('Cancelar pedido? Se já confirmado, o estoque será estornado.'))return;const {error}=await supabase.from('orders').update({status:'cancelado'}).eq('id',id);if(error)alert(error.message);else await render()};window.payReceivable=async(id,amount,paid)=>{const remaining=Number(amount)-Number(paid);const value=prompt('Informe o valor recebido. Saldo: '+money(remaining),remaining.toFixed(2));if(value===null)return;const n=Number(value.replace(',','.'));if(!n||n<=0)return alert('Valor inválido.');const method=prompt('Forma de pagamento: pix, boleto, transferencia, dinheiro ou cartao','pix');if(!method)return;const {error}=await supabase.from('receivable_payments').insert({receivable_id:id,amount:n,payment_method:method,created_by:session.user.id});if(error)alert(error.message);else await render()};window.toggleUser=async(id,active)=>{if(!confirm(active?'Ativar usuário?':'Bloquear usuário?'))return;const {data,error}=await supabase.functions.invoke('pca-manage-users',{body:{action:'set_active',id,active}});if(error)alert(error.message);else if(data?.error)alert(data.error);else await render()};window.exportData=async kind=>{let data=window.reportCache?.[kind];if(!data){const map={orders:'orders',customers:'customers',products:'products',receivables:'receivables'};const r=await supabase.from(map[kind]).select('*');if(r.error)return alert(r.error.message);data=r.data}if(!data.length)return alert('Não há dados para exportar.');const cols=Object.keys(data[0]);const csv=[cols.join(';'),...data.map(row=>cols.map(k=>'"'+String(row[k]??'').replaceAll('"','""')+'"').join(';'))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='pca-'+kind+'.csv';a.click();URL.revokeObjectURL(a.href)};
-(async()=>{const {data:{session:s}}=await supabase.auth.getSession();session=s;if(session){try{await checkUser()}catch(e){show('authscreen');msg('auth_msg',e.message,'error')}}else show('authscreen')})();
+supabase.auth.onAuthStateChange(handlePcaAuthEvent);
 </script></body></html>
