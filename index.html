@@ -712,6 +712,7 @@ window.captureMerchPhotoLocation=async(kind)=>{
 async function takeMerchLivePhoto(){
  const ctx=merchLiveCamera;if(!ctx||ctx.busy||!ctx.stream?.getVideoTracks().some(t=>t.readyState==='live'))return;
  const video=$('merch_live_video'),shot=$('merch_live_shot'),status=$('merch_live_status');
+ if(!confirm('Autoriza a captura da sua localização GPS para registrar esta foto?'))return;
  if(!video.videoWidth||!video.videoHeight||video.readyState<2){status.textContent='A câmera ainda está carregando. Tente novamente.';return}
  ctx.busy=true;shot.disabled=true;status.textContent='Capturando imagem e localização GPS...';
  try{
@@ -864,7 +865,7 @@ function merchDailyRouteMarkup(route){
 }
 function wireMerchDailyRouteButtons(container){
  container.querySelectorAll('[data-route-attendance]').forEach(b=>b.addEventListener('click',()=>go('merch_attendance')));
- container.querySelectorAll('[data-route-stockout]').forEach(b=>b.addEventListener('change',async()=>{const checked=b.checked;b.disabled=true;try{await requireMerchOpenDay();let coords=null;if(checked){if(!navigator.geolocation)throw Error('GPS indisponível. Ative a localização.');coords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(p=>resolve(p.coords),()=>reject(Error('Não foi possível obter a localização. Permita o GPS e tente novamente.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0}));}const {error}=await supabase.rpc('pca_set_merch_stockout_gps',{p_store:b.dataset.routeStockout,p_stockout:checked,p_latitude:coords?.latitude??null,p_longitude:coords?.longitude??null,p_accuracy:coords?.accuracy??null});if(error)throw error;await render();}catch(e){b.checked=!checked;alert(e.message||'Não foi possível salvar a ruptura.')}finally{b.disabled=false}}));
+ container.querySelectorAll('[data-route-stockout]').forEach(b=>b.addEventListener('change',async()=>{const checked=b.checked;b.disabled=true;try{await requireMerchOpenDay();let coords=null;if(checked){if(!confirm('Autoriza a captura da sua localização GPS para registrar esta ruptura?')){b.checked=false;return}if(!navigator.geolocation)throw Error('GPS indisponível. Ative a localização.');coords=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(p=>resolve(p.coords),()=>reject(Error('Não foi possível obter a localização. Permita o GPS e tente novamente.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0}));}const {error}=await supabase.rpc('pca_set_merch_stockout_gps',{p_store:b.dataset.routeStockout,p_stockout:checked,p_latitude:coords?.latitude??null,p_longitude:coords?.longitude??null,p_accuracy:coords?.accuracy??null});if(error)throw error;await render();}catch(e){b.checked=!checked;alert(e.message||'Não foi possível salvar a ruptura.')}finally{b.disabled=false}}));
  container.querySelectorAll('[data-route-refresh]').forEach(b=>b.addEventListener('click',()=>go(page)));
  container.querySelectorAll('[data-route-store]').forEach(b=>b.addEventListener('click',()=>window.openMerchVisitEditor(b.dataset.routeDraft||null,b.dataset.routeStore)));
  container.querySelectorAll('[data-route-view]').forEach(b=>b.addEventListener('click',()=>window.viewMerchVisit(b.dataset.routeView)));
