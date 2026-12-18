@@ -278,7 +278,7 @@ window.switchModule=()=>showModulePicker();
 let pcaLoadedUser=null,pcaAuthLoading=null,pcaAuthEpoch=0,pcaLogoutBusy=false;
 function resetPcaAuthView(){
  pcaAuthEpoch++;pcaLoadedUser=null;pcaAuthLoading=null;profile=null;moduleAccess=null;activeModule=null;page='dashboard';editing=null;formKind=null;orderLines=[];
- stopMerchLiveCamera();window.closeMerchModal(true);
+ void persistMerchLocalDraft();stopMerchLiveCamera();window.closeMerchModal(true);
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
  document.querySelectorAll('.modalback').forEach(d=>d.style.display='none');
  for(const id of ['view','formfields','dynamicitems','docbody','merchmodalbody','merchviewbody','modulecards'])$(id).innerHTML='';
@@ -667,7 +667,7 @@ function merchRenderPhotoList(kind){
  const state=window.currentMerchVisitEditor,box=$('mv_'+kind+'_list');if(!state||!box)return;
  const photos=state.photos[kind],busy=state.capturing||state.saving;
  box.innerHTML=photos.length?photos.map((p,i)=>'<div class="merch-multi-photo"><img src="'+esc(p.url||'')+'" alt="Foto '+(i+1)+'"><b>Foto '+(i+1)+'</b>'+merchPhotoMetaHtml(p.meta)+(p.saved?'<small class="note">Já salva</small>':'<button class="btn light" type="button" data-merch-remove-photo="'+i+'" '+(busy?'disabled':'')+'>Remover foto</button>')+'</div>').join(''):'<small class="note">Nenhuma foto anexada.</small>';
- box.querySelectorAll('[data-merch-remove-photo]').forEach(btn=>btn.onclick=()=>{if(state.saving||state.capturing)return;const i=Number(btn.dataset.merchRemovePhoto),p=photos[i];if(!p||p.saved)return;if(p.file&&p.url)URL.revokeObjectURL(p.url);photos.splice(i,1);merchRenderPhotoList(kind)});
+ box.querySelectorAll('[data-merch-remove-photo]').forEach(btn=>btn.onclick=()=>{if(state.saving||state.capturing)return;const i=Number(btn.dataset.merchRemovePhoto),p=photos[i];if(!p||p.saved)return;if(p.file&&p.url)URL.revokeObjectURL(p.url);photos.splice(i,1);merchRenderPhotoList(kind);void persistMerchLocalDraft()});
  $('mv_'+kind+'_count').textContent=photos.length+' de '+MERCH_PHOTO_LIMIT+' foto(s)';
  $('mv_'+kind).disabled=!!busy||photos.length>=MERCH_PHOTO_LIMIT;
 }
@@ -731,7 +731,7 @@ async function takeMerchLivePhoto(){
   const file=new File([blob],'foto-'+crypto.randomUUID()+'.jpg',{type:'image/jpeg'});merchPhotoFileCheck(file);
   ctx.state.photos[ctx.kind].push({id:crypto.randomUUID(),file,meta,url:URL.createObjectURL(file),saved:false});
   $('mv_'+ctx.kind+'_meta').textContent='Foto capturada. Você pode tirar outra foto.';
-  stopMerchLiveCamera(ctx);
+  await persistMerchLocalDraft();stopMerchLiveCamera(ctx);
  }catch(e){
   if(merchLiveCamera!==ctx)return;
   status.textContent=e?.code===1?'Permita a localização GPS e tente novamente.':e?.code===2?'Localização indisponível. Ative o GPS e tente novamente.':e?.code===3?'Tempo esgotado ao buscar o GPS. Tente novamente.':(e.message||'Não foi possível capturar a foto.');
@@ -760,7 +760,7 @@ async function saveMerchPhotoCollection(state,visitId){
     const {error}=await supabase.from('merch_visit_extra_photos').insert({id:p.id,visit_id:visitId,kind,photo_path:p.path,...p.meta});
     if(error){const {data:existing,error:readError}=await supabase.from('merch_visit_extra_photos').select('id,photo_path').eq('id',p.id).eq('visit_id',visitId).maybeSingle();if(readError||existing?.photo_path!==p.path)throw error}
    }
-   p.saved=true;
+   p.saved=true;await persistMerchLocalDraft();
   }
  }
 }
@@ -1346,7 +1346,7 @@ async function renderMerchStock(container,chosenStore=''){
  container.innerHTML=heading('Estoque por loja','Estoque total de produtos em cada loja, atualizado automaticamente quando o promotor registra a visita.')+`<div class="panel"><div class="merch-toolbar"><select id="merch_stock_store" onchange="refreshMerchStock()"><option value="">Selecione uma loja</option>${opts}</select><span class="note">A contagem considera gôndola + depósito.</span></div>${chosenStore?`<div class="cards">${metric('Itens controlados',(stock||[]).length,'Produtos com contagem registrada')}${metric('Total de unidades',(stock||[]).reduce((s,x)=>s+Number(x.quantity||0),0).toLocaleString('pt-BR'),'Soma das quantidades registradas')}</div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Produto</th><th>Estoque total</th><th>Última visita registrada</th></tr></thead><tbody>${rows||'<tr><td colspan="4">Ainda não há contagem registrada para esta loja.</td></tr>'}</tbody></table></div>`:'<div class="empty">Selecione uma loja para consultar o estoque.</div>'}</div>`;
 }
 window.refreshMerchStock=async()=>{try{await renderMerchStock($('view'),$('merch_stock_store')?.value||'')}catch(e){alert(e.message||'Não foi possível atualizar o estoque da loja.')}};
-window.closeMerchModal=(force=false)=>{const state=window.currentMerchVisitEditor;if(!force&&(state?.capturing||state?.saving))return;for(const kind of ['before','after'])for(const p of state?.photos?.[kind]||[])if(p.file&&p.url)URL.revokeObjectURL(p.url);window.currentMerchVisitEditor=null;$('merchmodalback').style.display='none'};
+window.closeMerchModal=(force=false)=>{const state=window.currentMerchVisitEditor;if(!force&&(state?.capturing||state?.saving))return;if(!force&&state)void persistMerchLocalDraft();for(const kind of ['before','after'])for(const p of state?.photos?.[kind]||[])if(p.file&&p.url)URL.revokeObjectURL(p.url);window.currentMerchVisitEditor=null;$('merchmodalback').style.display='none'};
 window.closeMerchView=()=>{$('merchviewback').style.display='none'};
 
 function merchVisitManausDate(value){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value))}
@@ -1370,10 +1370,34 @@ function validateMerchVisitPhotoRule(rupture,beforePresent,afterPresent,beforeMe
  if(beforePresent&&!beforeMeta)throw Error('A foto de antes está sem GPS. Selecione novamente a foto e permita a localização.');
  if(afterPresent&&!afterMeta)throw Error('A foto de depois está sem GPS. Selecione novamente a foto e permita a localização.');
 }
+
+const MERCH_LOCAL_DRAFT_TTL=24*60*60*1000;
+let merchDraftDB;
+function merchDraftDatabase(){
+ if(!merchDraftDB)merchDraftDB=new Promise((resolve,reject)=>{const r=indexedDB.open('pca-merch-local-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}).catch(e=>{merchDraftDB=null;throw e});
+ return merchDraftDB;
+}
+async function merchDraftOperation(mode,key,value){
+ const db=await merchDraftDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction('drafts',mode),s=tx.objectStore('drafts'),r=mode==='readonly'?s.get(key):value===null?s.delete(key):s.put(value,key);tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Rascunho não salvo'))});
+}
+function persistMerchLocalDraft(){
+ const s=window.currentMerchVisitEditor;if(!s||!s.owner||!$('mv_store'))return Promise.resolve();
+ const record={owner:s.owner,id:s.id,store:$('mv_store').value,date:$('mv_date').value,notes:$('mv_notes').value,updated:Date.now(),qty:Object.fromEntries(s.products.map(p=>[p.id,$('mv_qty_'+p.id).value])),photos:Object.fromEntries(['before','after'].map(k=>[k,s.photos[k].map(({url,...p})=>p)]))};
+ return merchDraftOperation('readwrite',s.owner,record).then(()=>{if(window.currentMerchVisitEditor===s&&$('mv_draft_status'))$('mv_draft_status').textContent='Rascunho protegido neste aparelho.'}).catch(()=>{if(window.currentMerchVisitEditor===s&&$('mv_draft_status'))$('mv_draft_status').textContent='Não foi possível proteger o rascunho neste aparelho. Não feche a página.'});
+}
+async function readMerchLocalDraft(owner){
+ try{const d=await merchDraftOperation('readonly',owner);if(!d||d.owner!==owner)return null;if(Date.now()-d.updated>MERCH_LOCAL_DRAFT_TTL){await merchDraftOperation('readwrite',owner,null);return null}return d}catch{return null}
+}
+async function discardMerchLocalDraft(owner){if(owner)await merchDraftOperation('readwrite',owner,null)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)void persistMerchLocalDraft();else if(session?.user?.id)void supabase.auth.getSession().catch(()=>{})});
+window.addEventListener('pagehide',()=>{void persistMerchLocalDraft()});
+
 window.openMerchVisitEditor=async(id=null,scheduledStoreId=null)=>{
  if(activeModule!=='merch'||!moduleAccess?.access_merch)return alert('Acesso ao Merchan não liberado.');
  try{
   await requireMerchOpenDay();
+  const owner=session.user.id;let local=await readMerchLocalDraft(owner);
+  if(local&&(!id||id===local.id)&&(!scheduledStoreId||scheduledStoreId===local.store)&&merchDayDate(local.date)===merchDayDate()){if(confirm('Existe uma visita não concluída neste aparelho. Deseja continuar de onde parou?')){id=local.id;scheduledStoreId=local.store}else{await discardMerchLocalDraft(owner);local=null}}else if(local){if(!confirm('Existe outro rascunho neste aparelho. Deseja descartá-lo para iniciar esta visita?'))return;await discardMerchLocalDraft(owner);local=null}
   const [{data:stores,error:se},{data:products,error:pe}]=await Promise.all([
    supabase.from('merch_stores').select('id,store_name,store_code').eq('active',true).order('store_name'),
    supabase.from('products').select('id,sku,name,unit').eq('active',true).order('name')
@@ -1390,6 +1414,7 @@ window.openMerchVisitEditor=async(id=null,scheduledStoreId=null)=>{
   }
   const itemMap=new Map(items.map(x=>[x.product_id,Number(x.quantity)]));
   const photos=await loadMerchVisitPhotos(visit);
+  if(local){for(const k of ['before','after']){const remote=photos[k].slice();photos[k]=local.photos[k].map(p=>({...p,url:p.file?URL.createObjectURL(p.file):remote.find(q=>q.path===p.path)?.url||''}));for(const p of remote)if(!photos[k].some(q=>q.path&&q.path===p.path))photos[k].push(p)}}
   $('merchmodtitle').textContent=id?'Editar visita de loja':'Registrar visita de loja';
   $('merchmodalbody').innerHTML=`<form id="merchvisitform" onsubmit="event.preventDefault()">
    <div class="formgrid">
@@ -1406,10 +1431,10 @@ window.openMerchVisitEditor=async(id=null,scheduledStoreId=null)=>{
     <div class="merch-stock-grid">${products.map(p=>`<div class="merch-stock-row"><label>${esc(p.name)}</label><small>${esc(p.sku||'Sem SKU')} • unidade: ${esc(p.unit||'unidade')}</small><input type="number" id="mv_qty_${p.id}" min="0" step="0.001" inputmode="decimal" placeholder="Quantidade total" value="${itemMap.has(p.id)?itemMap.get(p.id):''}" required></div>`).join('')}</div>
    </div>
    <div class="field"><label>Observações da visita</label><textarea id="mv_notes" rows="3" placeholder="Ex.: abastecimento, organização, ruptura, preço, material de ponto de venda...">${esc(visit?.notes||'')}</textarea></div>
-   <div id="mv_msg" class="error"></div>
+   <p id="mv_draft_status" class="note" role="status">Protegendo rascunho neste aparelho...</p><div id="mv_msg" class="error"></div>
    <div class="actions"><button type="button" class="btn light" onclick="closeMerchModal()">Cancelar</button><button id="mv_register_btn" type="button" class="btn green" onclick="saveMerchVisit()">Registrar visita</button></div>
   </form>`;
-  window.currentMerchVisitEditor={id,visit,stores,products,photos,capturing:false,saving:false};merchRenderAllPhotos();
+  window.currentMerchVisitEditor={id,visit,stores,products,photos,owner,capturing:false,saving:false};if(local){$('mv_store').value=local.store;$('mv_date').value=local.date;$('mv_notes').value=local.notes;for(const p of products)if(Object.hasOwn(local.qty,p.id))$('mv_qty_'+p.id).value=local.qty[p.id]}$('merchvisitform').addEventListener('input',()=>void persistMerchLocalDraft());merchRenderAllPhotos();void persistMerchLocalDraft();
   $('mv_store').addEventListener('change',refreshMerchVisitPhotoRule);$('mv_date').addEventListener('change',refreshMerchVisitPhotoRule);await refreshMerchVisitPhotoRule();
   $('merchmodalback').style.display='flex';
  }catch(e){alert(e.message||'Não foi possível abrir o formulário da visita.')}
@@ -1448,7 +1473,7 @@ window.saveMerchVisit=async()=>{
    visitId=crypto.randomUUID();
    const {error}=await supabase.from('merch_visits').insert({id:visitId,store_id:storeId,promoter_id:session.user.id,visited_at:new Date(dateValue).toISOString(),status:'rascunho',notes:$('mv_notes').value.trim()||null});
    if(error)throw error;
-   state.id=visitId;
+   state.id=visitId;await persistMerchLocalDraft();
   }else{
    const {error}=await supabase.from('merch_visits').update({store_id:storeId,visited_at:new Date(dateValue).toISOString(),notes:$('mv_notes').value.trim()||null,updated_at:new Date().toISOString()}).eq('id',visitId);
    if(error)throw error;
@@ -1460,7 +1485,7 @@ window.saveMerchVisit=async()=>{
   const {error:itemError}=await supabase.from('merch_visit_items').insert(stockItems.map(x=>({...x,visit_id:visitId})));if(itemError)throw itemError;
   msg.textContent='Registrando visita e atualizando o estoque da loja...';
   const {error}=await supabase.rpc('pca_submit_merch_visit',{p_visit_id:visitId});if(error)throw error;
-  closeMerchModal(true);
+  try{await discardMerchLocalDraft(state.owner)}catch{}closeMerchModal(true);
   let nextRoute=null;try{nextRoute=await loadMerchTodayRoute()}catch(e){console.warn('Não foi possível atualizar o roteiro após a visita.')}
   if(nextRoute&&merchRouteReadyToClose(nextRoute)){
     if(confirm('Parabéns! Todas as visitas do dia foram concluídas. Deseja ir para a tela de finalizar seu expediente?')){go('merch_attendance');return}
